@@ -1,6 +1,6 @@
 # PhilHealth Lite
 
-Search an illness, operation or medicine and see whether PhilHealth pays for it, how much, which medicines you can get, and where to go. Everything is in Tagalog and English, with a switch at the top. It works on phones, tablets and computers.
+Search an illness, operation or medicine and see whether PhilHealth pays for it, how much, which medicines you can get, and where to go. Everything is in Tagalog and English, with a switch at the top. It works on phones, tablets and computers. Pages slide left and right, and on a phone you can swipe between them.
 
 **Live site:** https://philhealth-lite.vercel.app
 
@@ -22,18 +22,26 @@ PhilHealth publishes its benefits across many circulars, PDF lists and search pa
 - Search 118 common illnesses in Filipino or English, even with a small typo
 - 27 benefits, including those you can use when you are not sick, filtered by child, woman, pregnant or 50 and up
 - 135 medicines with their uses and prices
-- 21 lists of hospitals, clinics and pharmacies. Type a town, city, province or name in one box.
+- 29 lists of hospitals, clinics and pharmacies. Type a town, city, province or name in one box.
 - The full official list of 9,210 amounts, with a CSV download for Excel
 - Guide to membership, registration, contributions and claims, with a calculator
 - SSS and Pag-IBIG page
 
 ## Run it
 
-Download the project and open `index.html`. There is nothing to install, and no build step.
+You need [Node](https://nodejs.org) 22.12 or newer.
 
-It is plain HTML, CSS and JavaScript, with no framework and no server.
+```
+cd frontend
+npm install
+npm run dev
+```
 
-To publish it, upload `index.html`, `sss-pagibig.html`, `assets`, `data` and `js` to any static host.
+Then open the address it shows. The app is built with React and Vite. There is no server and no database: everything runs in the browser.
+
+## Publish it
+
+Vercel reads `vercel.json` and publishes every push to `main`. For any other static host, run `npm run build` in `frontend` and upload the `frontend/dist` folder.
 
 ## Where the data comes from
 
@@ -65,34 +73,42 @@ There are no accounts, cookies, ads or tracking code. Searches stay in the brows
 
 | To change | Edit | Then run |
 |---|---|---|
-| An illness, benefit or medicine | Files in `tools/source`. English is in `english.mjs`. | `node tools/build_app_data.mjs` |
-| Buttons, labels and messages | `js/text.js`, both languages on one line | `node --test` |
-| Guide, sources, SSS and Pag-IBIG text | The `-tl` and `-en` templates in `index.html` | `node --test` |
-| Hospital, clinic and pharmacy lists | Download the new PDFs into a folder | `python tools/build_providers.py <folder>` |
-| Official amounts | Save the case rate search results and circular annexes into a folder | `python tools/build_rates.py <folder>` |
+| An illness, benefit or medicine | Files in `data/source`. English is in `english.mjs`. | `node backend/build_app_data.mjs` |
+| Buttons, labels and messages | `frontend/src/text.js`, both languages on one line | `npm test` in `frontend` |
+| Guide, sources, SSS and Pag-IBIG text | `frontend/src/pages/long`, one file per language | `npm test` in `frontend` |
+| Hospital, clinic and pharmacy lists | Download the new PDFs into a folder | `python backend/build_providers.py <folder>` |
+| Official amounts | Save the case rate search results and circular annexes into a folder | `python backend/build_rates.py <folder>` |
 
 The Python tools need `pip install pymupdf`. The start of each file says which files it expects and which dates to update. `build_app_data.mjs` stops if a code, amount, medicine or list no longer matches the official data, or if a translation is missing or has a different number.
 
 ## Tests
 
 ```
-node --test
+cd frontend
+npm test
 ```
 
-Needs Node 20 or newer. The tests check the search in both languages, that no translation is missing, the calculator, the CSV, and that every amount shown equals the official list.
+The tests open every page in both languages and check the links, the search, the calculator, the CSV, that no translation is missing, and that every amount shown equals the official list.
 
-## Files
+## Folders
 
 ```
-index.html          page, menu, and the longer texts in both languages
-sss-pagibig.html    sends old links to the SSS and Pag-IBIG page
-js/text.js          words on the screen in both languages
-js/logic.js         search, calculator and CSV rules
-js/app.js           pages and language switch
-data/               built by tools, do not edit by hand
-tools/              scripts and source texts for the data
-tests/              tests
+frontend/           the app people see (React)
+  src/pages/        one file per page
+  src/pages/long/   guide, sources, SSS and Pag-IBIG, one file per language
+  src/text.js       words on the screen in both languages
+  src/logic.js      search, calculator and CSV rules
+  src/router.js     addresses, going back, and which way a page slides
+  src/swipe.js      finger swipes
+  tests/            tests
+backend/            scripts that turn PhilHealth's files into data. They run on your computer, not online.
+data/               everything gathered from PhilHealth
+  app.json          illnesses, benefits and medicines (made by a script)
+  rates.json        the full official list of amounts (made by a script)
+  providers/        hospitals, clinics and pharmacies (made by a script)
+  source/           texts and lists edited by hand
 docs/               picture used in this README
+vercel.json         how Vercel builds the app
 ```
 
 ## Design rules used
@@ -104,6 +120,8 @@ docs/               picture used in this README
 | Language switch in the top corner, at every size | [Nielsen Norman Group](https://www.nngroup.com/articles/language-switching-ecommerce/) |
 | One main column and plain words | [Nielsen Norman Group](https://www.nngroup.com/articles/writing-for-lower-literacy-users/) |
 | Avoid long dropdowns | [GOV.UK Design System](https://design-system.service.gov.uk/components/select/) |
+| Everything a swipe does can also be done with a tap | [WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html) |
+| No slide animation when the phone is set to reduce motion | [WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) |
 | No sideways scrolling at 320px | [WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
 
 ## Report a mistake
