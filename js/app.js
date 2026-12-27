@@ -1,29 +1,36 @@
-// Pages of PhilHealth Lite. Data comes from data/*.js, search rules from js/logic.js.
+// Pages of PhilHealth Lite. Data comes from data/*.js, words from js/text.js, search rules from js/logic.js.
 (function () {
   "use strict";
   const { conditions, benefits, medicines } = window.PHL_APP;
-  const { peso, searchConditions, searchBenefits, searchMedicines, filterRates, contribution, csv, clean, inPlace, parentOf, placeNames } = window.PHL;
+  const { peso, searchConditions, searchBenefits, searchMedicines, filterRates, contribution, csv, findPlaces, busiest } = window.PHL;
+  const TEXT = window.PHL_TEXT, KINDS = window.PHL_KINDS;
   const view = document.getElementById("view");
+  const $ = (id) => document.getElementById(id);
   const byId = (list, id) => list.find((x) => x.id === id);
 
   // Everything put in the page goes through esc(), including what people type
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const plural = (n) => n.toLocaleString("en-PH");
-  const longDate = (iso) => new Date(iso + "T00:00:00+08:00").toLocaleDateString("fil-PH", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Manila" });
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+
+  // ---------- Things remembered on this device only. Private windows may refuse, and that is fine.
+  const remember = (key, value) => { try { localStorage.setItem("phl-" + key, value); } catch (e) { /* not saved */ } };
+  const recall = (key) => { try { return localStorage.getItem("phl-" + key) || ""; } catch (e) { return ""; } };
+
+  // ---------- Language
+  let lang = ["tl", "en"].includes(new URLSearchParams(location.search).get("lang")) ? new URLSearchParams(location.search).get("lang") : recall("lang") === "en" ? "en" : "tl";
+  const fill = (text, values) => text.replace(/\{(\w)\}/g, (_, k) => values[k]);
+  const t = (key, values = {}) => fill(TEXT[key][lang === "en" ? 1 : 0], values);
+  const tr = (item, key) => (lang === "en" && item.en[key]) || item[key];
+  const kindName = (k) => (KINDS[k] ? KINDS[k][lang === "en" ? 1 : 0] : k);
+  const number = (n) => n.toLocaleString("en-PH");
+  const longDate = (iso) => new Date(iso + "T00:00:00+08:00").toLocaleDateString(lang === "en" ? "en-PH" : "fil-PH", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Manila" });
   const is2027 = Date.now() >= Date.parse("2027-01-01T00:00:00+08:00");
 
-  // Facility lists: name on the button, what people go there for
-  const PLACES = {
-    hosp: ["Ospital", "Admission, operasyon at emergency"], gamot: ["GAMOT na botika", "Libreng gamot na may reseta"], yakap: ["YAKAP clinic", "Check-up at laboratory"],
-    maternity: ["Panganganak at prenatal", "Lying-in, birthing home at clinic"], dialysis: ["Dialysis center", "Hemodialysis"], z: ["Z Benefits na ospital", "Kanser, puso, transplant at iba pa"],
-    cancer: ["Cancer screening", "Mammogram, ultrasound, CT scan, colonoscopy"], dental: ["Dental clinic", "Check-up at linis ng ngipin"], eye: ["Optical clinic ng bata", "Eye check-up at salamin, 0 hanggang 15 taon"],
-    tb: ["TB-DOTS center", "Gamutan sa TB"], bite: ["Animal bite center", "Bakuna sa kagat ng aso o pusa"], hiv: ["HIV treatment hub", "Gamutan sa HIV"],
-    mental: ["Mental health, general", "Konsulta at gamot"], mental2: ["Mental health, specialty", "Mas espesyal na gamutan"], family: ["Family planning", "Ligation, vasectomy at iba pa"],
-    surgery: ["Surgery clinic", "Operasyon na hindi kailangang ma-admit"], rehab: ["Physical therapy at rehab", "Therapy, wheelchair at saklay"], sam: ["Malnutrisyon ng bata", "Therapeutic na pagkain at check-up"],
-    malaria: ["Malaria clinic", "Gamutan sa malaria"], rhd: ["Rayuma sa puso", "Regular na antibiotic"], drugrehab: ["Drug rehab at detox", "Detoxification"],
-  };
-  const EXTRA_LABEL = { hosp: "Laki ng ospital", z: "Para saang sakit", rehab: "Uri ng serbisyo" };
-  const LEVELS = { "LEVEL 1": "Level 1 (karaniwang ospital)", "LEVEL 2": "Level 2 (may ICU at espesyalista)", "LEVEL 3": "Level 3 (pinakakumpleto)", "INF/DISP": "Infirmary (maliit na ospital)" };
+  const MAIN_PLACES = ["hosp", "yakap", "gamot", "maternity", "dialysis", "dental"];
+  const MORE_PLACES = ["z", "cancer", "eye", "tb", "bite", "hiv", "mental", "mental2", "family", "surgery", "rehab", "sam", "malaria", "rhd", "drugrehab"];
+  const PLACES = [...MAIN_PLACES, ...MORE_PLACES];
+  const PLACE_ICON = { hosp: "hospital", yakap: "check", gamot: "pill", maternity: "heart", dialysis: "drop", dental: "check" };
+  const EXTRA_LABEL = { hosp: "sizeLabel", z: "zLabel", rehab: "rehabLabel" };
 
   // ---------- Loading the big lists only when needed
   const loading = {};
@@ -37,270 +44,276 @@
     });
     return loading[file];
   }
-  const loadList = (id) => load("providers/" + id).then(() => window.PHL_PROVIDERS[id]);
-  const loadRates = () => load("rates").then(() => window.PHL_RATES);
-  const waiting = (what) => `<p class="state" role="status">Binubuksan ang ${what}…</p>`;
-  const failed = '<div class="state"><p>Hindi nabuksan ang listahan. Tingnan ang internet mo, pagkatapos ay subukan ulit.</p><button type="button" class="button" data-retry>Subukan ulit</button></div>';
+  const waiting = () => `<p class="state" role="status">${t("loading")}</p>`;
+  const failed = () => `<div class="state"><p>${t("failed")}</p><button type="button" class="button" data-retry>${t("retry")}</button></div>`;
 
   // ---------- Small pieces
-  const sources = (list) => `<section class="sources"><h2>Pinagmulan</h2><ul>${list.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(sourceName(u))}</a></li>`).join("")}</ul></section>`;
+  const hotline = '<a href="tel:+63286622588">(02) 8662-2588</a>';
+  const head = (title, lead) => `<h1 tabindex="-1">${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}`;
+  const back = (href) => `<p class="back"><a href="${href}" data-back>${icon("back")}${t("back")}</a></p>`;
+  const tile = (href, title, sub, name) => `<li><a class="tile" href="${esc(href)}">${name ? icon(name) : ""}<span><strong>${esc(title)}</strong>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</span>${icon("next")}</a></li>`;
+  const tiles = (items) => `<ul class="tiles">${items.join("")}</ul>`;
+  const placeHref = (id, pack) => "#/ospital?t=" + id + (id === "z" && pack ? "&x=" + encodeURIComponent(pack) : "");
+  const places = (ids, pack) => tiles(ids.map((id) => tile(placeHref(id, pack), t(id), t(id + "Sub"), "pin")));
+  const lines = (list, tag, cls) => `<${tag} class="${cls}">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
+  const chips = (label, items) => `<div class="chips" role="group" aria-label="${label}">${items.map(([href, text, on]) => `<a class="chip" href="${esc(href)}"${on ? ' aria-current="true"' : ""}>${esc(text)}</a>`).join("")}</div>`;
+  const sources = (list) => `<details class="fold sources"><summary>${t("sources")}</summary><ul class="plain">${list.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(sourceName(u))}</a></li>`).join("")}</ul></details>`;
   function sourceName(url) {
     const m = url.match(/(PA|PC|circ)[-_]?(\d{4})[-_](\d{4})/);
-    if (!m) return "Benefits page ng PhilHealth";
-    return `PhilHealth ${m[1] === "PA" ? "Advisory" : "Circular"} ${m[2]}-${m[3]}`;
+    return m ? `PhilHealth ${m[1] === "PA" ? "Advisory" : "Circular"} ${m[2]}-${m[3]}` : t("srcBenefits");
   }
-  const linkRow = (href, title, text) => `<li><a class="row" href="${esc(href)}"><span><strong>${esc(title)}</strong>${text ? `<span class="sub">${esc(text)}</span>` : ""}</span></a></li>`;
-  const rowList = (items) => `<ul class="rows">${items.join("")}</ul>`;
-  const placeHref = (id, pack) => "#/ospital?t=" + id + (id === "z" && pack ? "&x=" + encodeURIComponent(pack) : "");
-  const places = (ids, pack) => `<div class="places">${ids.map((id) => `<a class="button" href="${esc(placeHref(id, pack))}">${esc(PLACES[id][0])}</a>`).join("")}</div>`;
-  const steps = (list) => `<ol class="steps">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
-  const back = (href, text) => `<p class="back"><a href="${href}">${text}</a></p>`;
-  const medPrice = (m) => {
-    const fees = m.preps.map((p) => p[1]).filter(Boolean);
-    if (!fees.length) return "Wala pang presyo";
-    const low = Math.min(...fees), high = Math.max(...fees);
-    return low === high ? peso(low) : `${peso(low)} hanggang ${peso(high)}`;
+  const range = (amounts) => {
+    const low = Math.min(...amounts), high = Math.max(...amounts);
+    return low === high ? peso(low) : `${peso(low)} – ${peso(high)}`;
   };
-  const medStart = (m) => (m.waiting ? "Hihintayin pa ang anunsyo ng PhilHealth" : m.since2027 && !is2027 ? "Simula Enero 1, 2027" : "");
+  const medPrice = (m) => { const fees = m.preps.map((p) => p[1]).filter(Boolean); return fees.length ? range(fees) : t("noPrice"); };
+  const medStart = (m) => (m.waiting ? t("waitNotice") : m.since2027 && !is2027 ? t("from2027") : "");
   function medRow(m, open) {
     const start = medStart(m);
     const forWhat = conditions.filter((c) => c.med.includes(m.name) || c.med2.includes(m.name));
-    return `<details class="med"${open ? " open" : ""}><summary><span><strong>${esc(m.name)}</strong><span class="sub">Para sa: ${esc(m.use)}</span>${start ? `<span class="tag">${start}</span>` : ""}</span><span class="price">${medPrice(m)}</span></summary>
-      <table><caption>Presyo na sagot ng PhilHealth sa GAMOT na botika, bawat piraso, bote o tube</caption><tbody>${m.preps.map(([p, fee]) => `<tr><th scope="row">${esc(p)}</th><td>${fee ? peso(fee) : "Wala pa"}</td></tr>`).join("")}</tbody></table>
-      ${forWhat.length ? `<p>Kaugnay na sakit: ${forWhat.map((c) => `<a href="#/sakit/${c.id}">${esc(c.name)}</a>`).join(", ")}</p>` : ""}</details>`;
+    return `<details class="fold med" data-keep="${esc(m.name)}"${open ? " open" : ""}><summary><span><strong>${esc(m.name)}</strong><span class="sub">${esc(t("use", { u: tr(m, "use") }))}</span>${start ? `<span class="tag">${start}</span>` : ""}</span></summary>
+      <table><caption>${t("medCaption")}</caption><tbody>${m.preps.map(([p, fee]) => `<tr><th scope="row">${esc(p)}</th><td>${fee ? peso(fee) : t("noPrice")}</td></tr>`).join("")}</tbody></table>
+      ${forWhat.length ? `<p>${t("related")} ${forWhat.map((c) => `<a href="#/sakit/${c.id}">${esc(tr(c, "name"))}</a>`).join(", ")}</p>` : ""}</details>`;
+  }
+  const moreButton = (id, left) => (left > 0 ? `<button type="button" class="button wide" id="${id}">${t("showMore", { n: number(left) })}</button>` : "");
+  // Shows the next items, then moves the keyboard to the first new one
+  function onMore(id, box, item, shownNow, next) {
+    if ($(id)) $(id).addEventListener("click", () => { next(); const el = box.querySelectorAll(item)[shownNow]; if (el) (el.querySelector("summary") || el).focus(); });
   }
 
   // ---------- Home and search
-  const COMMON = ["altapresyon", "diabetes", "dengue", "pulmonya", "kidney", "panganganak", "breast-cancer"];
-  const SHORT = { altapresyon: "Altapresyon", diabetes: "Diabetes", dengue: "Dengue", pulmonya: "Pulmonya", kidney: "Dialysis", panganganak: "Panganganak", "breast-cancer": "Breast cancer" };
+  const COMMON = { altapresyon: ["Altapresyon", "High blood"], diabetes: ["Diabetes", "Diabetes"], dengue: ["Dengue", "Dengue"], pulmonya: ["Pulmonya", "Pneumonia"], kidney: ["Dialysis", "Dialysis"], panganganak: ["Panganganak", "Childbirth"], "breast-cancer": ["Breast cancer", "Breast cancer"] };
 
   function home(params) {
-    view.innerHTML = `<div class="hero"><h1 tabindex="-1">Ano ang sakit o kailangan mo?</h1>
-        <p class="lead">Alamin kung sagot ng PhilHealth, magkano, anong gamot ang makukuha, at saan pupunta.</p>
-        <form class="search" role="search"><label for="q">Sakit, operasyon o gamot</label>
-          <div class="search-line"><input id="q" name="q" type="search" autocomplete="off" maxlength="80" placeholder="Hika, losartan" value="${esc(params.get("q") || "")}"><button class="button main" type="submit">Hanapin</button></div></form></div>
+    view.innerHTML = `<div class="hero">${head(t("homeTitle"), t("homeLead"))}
+        <form class="search" role="search"><label for="q">${t("searchLabel")}</label>
+          <div class="search-line"><input id="q" name="q" type="search" autocomplete="off" maxlength="80" enterkeyhint="search" placeholder="${t("searchHint")}" value="${esc(params.get("q") || "")}"><button class="button main" type="submit">${t("searchButton")}</button></div></form></div>
       <div id="results" aria-live="polite"></div>`;
-    const input = document.getElementById("q");
-    const results = document.getElementById("results");
+    const input = $("q"), results = $("results");
     const show = () => { results.innerHTML = input.value.trim() ? searchResults(input.value.trim()) : homeLists(); };
-    input.addEventListener("input", () => {
-      const q = input.value.trim();
-      history.replaceState(null, "", q ? "#/?q=" + encodeURIComponent(q) : "#/");
-      show();
-    });
+    input.addEventListener("input", () => { setHash("#/", { q: input.value.trim() }); show(); });
     view.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); input.blur(); results.scrollIntoView({ block: "start" }); });
     show();
   }
-
   function homeLists() {
-    const groups = [...new Set(conditions.map((c) => c.cat))].sort((a, b) => a.localeCompare(b));
-    return `<section><h2>Madalas hanapin</h2><div class="chips">${COMMON.map((id) => `<a class="chip" href="#/sakit/${id}">${SHORT[id]}</a>`).join("")}</div></section>
-      <section class="split"><div class="callout"><h2>Wala kang sakit? May benepisyo ka pa rin.</h2><p>Check-up, laboratory, linis ng ngipin, cancer screening at iba pa.</p><a class="button main" href="#/walang-sakit">Tingnan ang mga libre</a></div>
-      <div><h2>Kapag may sakit</h2>${rowList([linkRow("#/benepisyo", "Lahat ng benepisyo ng may sakit", "Admission, emergency, dialysis, Z Benefits"), linkRow("#/gamot", "135 gamot na sagot ng PhilHealth", is2027 ? "Hanggang ₱20,000 bawat tao bawat taon" : "Hanggang ₱20,000 bawat taon simula Enero 1, 2027"), linkRow("#/ospital", "Hanapin ang ospital, clinic o botika", "Ayon sa probinsya o lungsod")])}</div></section>
-      <section><h2>Mga sakit ayon sa uri</h2>${groups.map((g) => `<details class="group"><summary>${esc(g)}</summary>${rowList(conditions.filter((c) => c.cat === g).map(conditionRow))}</details>`).join("")}</section>`;
+    return `<section><h2>${t("common")}</h2>${chips(t("common"), Object.entries(COMMON).map(([id, n]) => ["#/sakit/" + id, n[lang === "en" ? 1 : 0]]))}</section>
+      <section><h2>${t("start")}</h2>${tiles([
+        tile("#/walang-sakit", t("tileHealthy"), t("tileHealthySub"), "heart"), tile("#/benepisyo", t("tileSick"), t("tileSickSub"), "hospital"), tile("#/gamot", t("tileMeds"), t("tileMedsSub"), "pill"),
+        tile("#/ospital", t("tilePlaces"), t("tilePlacesSub"), "pin"), tile("#/gabay", t("tileGuide"), t("tileGuideSub"), "guide"), tile("#/mga-sakit", t("allIllness", { n: conditions.length }), t("allIllnessSub"), "list")])}</section>`;
   }
-  function conditionRow(c) {
-    const top = c.rows[0];
-    return linkRow("#/sakit/" + c.id, c.name, top ? `${top[0]}: ${peso(top[1])}` : "Sagot ang konsulta sa YAKAP clinic");
-  }
-
+  const conditionTile = (c) => tile("#/sakit/" + c.id, tr(c, "name"), c.rows.length ? `${t("pays")}: ${range(c.rows.map((r) => r[1]))}` : t("onlyConsult"));
   function searchResults(q) {
     const c = searchConditions(conditions, q).slice(0, 8), b = searchBenefits(benefits, q).slice(0, 4), m = searchMedicines(medicines, q).slice(0, 6);
-    const all = `<a class="button" href="#/listahan?q=${encodeURIComponent(q)}">Hanapin sa buong opisyal na listahan</a>`;
-    if (!c.length && !b.length && !m.length) {
-      return `<div class="state"><h2>Walang nakita para sa “${esc(q)}”</h2><p>Hindi ibig sabihin nito na hindi ito sagot ng PhilHealth. Subukan ang ibang tawag dito, sa Filipino o English, o hanapin sa buong listahan ng mahigit 9,000 sakit at operasyon.</p>${all}<p>Puwede ring tumawag sa PhilHealth, 24 oras: <a href="tel:+63286622588">(02) 8662-2588</a></p></div>`;
-    }
+    const all = `<a class="button" href="#/listahan?q=${encodeURIComponent(q)}">${t("searchFull")}</a>`;
+    if (!c.length && !b.length && !m.length) return `<div class="state"><h2>${esc(t("noResult", { q }))}</h2><p>${t("noResultText")}</p>${all}<p>${t("callHotline")} ${hotline}</p></div>`;
     const part = (title, html) => `<section><h2>${title}</h2>${html}</section>`;
-    return (c.length ? part("Sakit at operasyon", rowList(c.map(conditionRow))) : "") +
-      (b.length ? part("Benepisyo", rowList(b.map((x) => linkRow("#/benepisyo/" + x.id, x.name, x.sum)))) : "") +
-      (m.length ? part("Gamot", m.map((x) => medRow(x)).join("")) : "") +
-      `<section class="more"><p>Wala rito ang hinahanap mo?</p>${all}</section>`;
+    return (c.length ? part(t("rIllness"), tiles(c.map(conditionTile))) : "") +
+      (b.length ? part(t("rBenefits"), tiles(b.map((x) => tile("#/benepisyo/" + x.id, tr(x, "name"), tr(x, "sum"))))) : "") +
+      (m.length ? part(t("rMeds"), `<div class="folds">${m.map((x) => medRow(x)).join("")}</div>`) : "") +
+      `<section><p>${t("notHere")}</p>${all}</section>`;
+  }
+  function allIllnesses() {
+    title(t("illnessTitle"));
+    const groups = [...new Map(conditions.map((c) => [c.cat, tr(c, "cat")]))].sort((a, b) => a[1].localeCompare(b[1]));
+    view.innerHTML = `${back("#/")}${head(t("illnessTitle"), t("illnessLead"))}<div class="folds">${groups.map(([cat, name], i) => {
+      const list = conditions.filter((c) => c.cat === cat).sort((a, b) => tr(a, "name").localeCompare(tr(b, "name")));
+      return `<details class="fold" data-keep="cat${conditions.findIndex((c) => c.cat === cat)}"><summary><span><strong>${esc(name)}</strong> <span class="count">${list.length}</span></span></summary><ul class="links">${list.map((c) => `<li><a href="#/sakit/${c.id}">${esc(tr(c, "name"))}</a></li>`).join("")}</ul></details>`;
+    }).join("")}</div>`;
   }
 
   // ---------- One illness
   function condition(id) {
     const c = byId(conditions, id);
     if (!c) return notFound();
-    title(c.name);
-    const meds = (names) => names.map((n) => medRow(medicines.find((m) => m.name === n))).join("");
-    const small = c.rows.some((r) => r[2]);
-    const free = c.ben.map((x) => byId(benefits, x));
-    view.innerHTML = `${back("#/", "Maghanap ulit")}<h1 tabindex="-1">${esc(c.name)}</h1>
-      <p class="verdict">${c.rows.length ? "Sagot ng PhilHealth" : "Sagot ang konsulta" + (c.med.length || c.med2.length ? " at gamot" : "")}</p>
-      ${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}
-      ${c.rows.length ? `<section><h2>Magkano ang sagot</h2><p>Ito ang pinakamataas na ibinabayad ng PhilHealth, at ibinabawas ito sa bill mo. Ikaw ang magbabayad ng sobra, kung mayroon. Kung nasa ward o basic na kuwarto ka, hindi ka dapat singilin ng dagdag para sa mga serbisyong sagot ng PhilHealth (RA 11223).</p>
-        <table class="amounts"><thead><tr><th scope="col">Para saan</th><th scope="col">Halaga</th></tr></thead><tbody>${c.rows.map(([label, amount, sm, code]) => `<tr><th scope="row">${esc(label)}${code === "Z" ? "" : `<span class="sub">Code ${esc(code)}</span>`}</th><td>${peso(amount)}${sm ? `<span class="sub">${peso(sm)} sa infirmary</span>` : ""}</td></tr>`).join("")}</tbody></table>
-        ${small ? '<p class="sub">Ang infirmary ay maliit na ospital na kaunti ang kagamitan. Mas mababa ang sagot doon.</p>' : ""}</section>`
-      : '<section><h2>Magkano ang sagot</h2><p>Walang nakalistang halaga para sa admission. Karaniwang ginagamot ito nang hindi na-a-admit.</p></section>'}
-      ${c.med.length || c.med2.length ? `<section><h2>Mga gamot na puwedeng makuha</h2><p>Kailangan ng reseta ng YAKAP doctor. Ang doktor ang magpapasya kung alin ang bagay sa iyo. Pindutin ang gamot para makita ang bawat klase at presyo.</p>
-        ${c.med.length ? `<h3>Nakatala ng PhilHealth para sa sakit o sintomas na ito</h3>${meds(c.med)}` : ""}
-        ${c.med2.length ? `<h3>Nasa listahan ng gamot at ginagamit din dito</h3><p class="sub">Wala pa ang mga ito sa talaan ng PhilHealth kung para saan ang gamot, kaya itanong muna sa doktor.</p>${meds(c.med2)}` : ""}</section>` : ""}
-      <section><h2>Saan pupunta</h2>${places(c.go, c.z)}</section>
-      ${free.length ? `<section><h2>Iba pang benepisyo para dito</h2>${rowList(free.map((b) => linkRow("#/benepisyo/" + b.id, b.name, b.sum)))}</section>` : ""}
-      ${sources([...c.src, ...(c.med.length ? ["https://www.philhealth.gov.ph/circulars/2026/PC2026-0007.pdf"] : []), ...(c.med.length || c.med2.length ? ["https://www.philhealth.gov.ph/circulars/2026/PC2026-0022.pdf"] : [])].filter((x, i, a) => a.indexOf(x) === i))}`;
+    title(tr(c, "name"));
+    const LIMIT = 5, count = c.med.length + c.med2.length;
+    const meds = (names, from) => `<div class="folds">${names.map((n, i) => { const row = medRow(byName(n)); return from + i < LIMIT ? row : row.replace("<details ", "<details hidden "); }).join("")}</div>`;
+    const labels = lang === "en" ? c.en.rows : c.rows.map((r) => r[0]);
+    const jumps = [["where", t("whereGo")], count ? ["meds", `${t("navMeds")} (${count})`] : 0, c.ben.length ? ["more", t("otherBenefits")] : 0].filter(Boolean);
+    const otherHidden = c.med2.length && c.med.length >= LIMIT;
+    view.innerHTML = `${back("#/")}<div class="answer-card">${head(tr(c, "name"))}
+        <p class="verdict">${icon("check")}${c.rows.length ? t("covered") : count ? t("coveredMeds") : t("coveredConsult")}</p>
+        ${c.rows.length ? `<p class="pays"><span>${t("pays")}</span> <strong>${range(c.rows.map((r) => r[1]))}</strong>${new Set(c.rows.map((r) => r[1])).size > 1 ? ` <span>${t("depends")}</span>` : ""}</p><p class="sub">${t("notCash")}</p>` : `<p>${t("noAmount")}</p>`}</div>
+      ${c.note ? `<p class="note">${esc(tr(c, "note"))}</p>` : ""}
+      <div class="chips jumps" role="group" aria-label="${t("jump")}">${jumps.map(([to, text]) => `<button type="button" class="chip" data-jump="${to}">${esc(text)}</button>`).join("")}</div>
+      ${c.rows.length ? `<section><h2>${t("howMuch")}</h2>
+        <table class="amounts"><thead><tr><th scope="col">${t("forWhat")}</th><th scope="col">${t("amount")}</th></tr></thead><tbody>${c.rows.map(([, amount, small, code], i) => `<tr><th scope="row">${esc(labels[i])}${code === "Z" ? "" : `<span class="sub">${t("code")} ${esc(code)}</span>`}</th><td>${peso(amount)}${small ? `<span class="sub">${t("inInfirmary", { a: peso(small) })}</span>` : ""}</td></tr>`).join("")}</tbody></table>
+        <details class="fold"><summary>${t("readBill")}</summary><p>${t("readBillText")}</p>${c.rows.some((r) => r[2]) ? `<p>${t("infirmaryText")}</p>` : ""}</details></section>` : ""}
+      <section id="where"><h2 tabindex="-1">${t("whereGo")}</h2>${places(c.go, c.z)}</section>
+      ${count ? `<section id="meds"><h2 tabindex="-1">${t("medsHead")}</h2><p>${t("medsText")}</p>
+        ${c.med.length ? `<h3>${t("medsOfficial")}</h3>${meds(c.med, 0)}` : ""}
+        ${c.med2.length ? `<div${otherHidden ? " hidden" : ""} data-more><h3>${t("medsOther")}</h3><p class="sub">${t("medsOtherText")}</p>${meds(c.med2, c.med.length)}</div>` : ""}
+        ${count > LIMIT ? `<button type="button" class="button wide" id="allmeds">${t("showAllMeds", { n: count })}</button>` : ""}</section>` : ""}
+      ${c.ben.length ? `<section id="more"><h2 tabindex="-1">${t("otherBenefits")}</h2>${tiles(c.ben.map((x) => byId(benefits, x)).map((b) => tile("#/benepisyo/" + b.id, tr(b, "name"), tr(b, "sum"))))}</section>` : ""}
+      ${sources([...new Set([...c.src, ...(c.med.length ? ["https://www.philhealth.gov.ph/circulars/2026/PC2026-0007.pdf"] : []), ...(count ? ["https://www.philhealth.gov.ph/circulars/2026/PC2026-0022.pdf"] : [])])])}`;
+    if ($("allmeds")) $("allmeds").addEventListener("click", () => {
+      const first = $("meds").querySelector("details[hidden]");
+      for (const el of $("meds").querySelectorAll("[hidden]")) el.hidden = false;
+      $("allmeds").remove();
+      first.querySelector("summary").focus();
+    });
   }
+  const byName = (name) => medicines.find((m) => m.name === name);
 
   // ---------- Benefits
-  const WHO = new Map([["lahat", "Lahat"], ["bata", "Bata"], ["babae", "Babae"], ["buntis", "Buntis"], ["50", "50 taong gulang pataas"]]);
+  const WHO = [["lahat", "all"], ["bata", "child"], ["babae", "woman"], ["buntis", "pregnant"], ["50", "fifty"]];
+  const benefitTabs = (healthy) => `<div class="switch" role="group" aria-label="${t("benefitTabs")}"><a href="#/walang-sakit"${healthy ? ' aria-current="true"' : ""}>${t("tabHealthy")}</a><a href="#/benepisyo"${healthy ? "" : ' aria-current="true"'}>${t("tabSick")}</a></div>`;
+  const benefitTiles = (list) => tiles(list.map((b) => tile("#/benepisyo/" + b.id, tr(b, "name"), tr(b, "sum"))));
   function healthy(params) {
-    title("Benepisyo kahit walang sakit");
-    const who = WHO.has(params.get("para")) ? params.get("para") : "lahat";
-    const list = benefits.filter((b) => b.healthy && (who === "lahat" || b.who.includes(who)));
-    view.innerHTML = `<h1 tabindex="-1">Oo, may benepisyo kahit wala kang sakit</h1>
-      <p class="lead">Lahat ng Pilipino ay puwedeng gumamit nito, pati ang mga dependent. Magsimula sa libreng check-up. Doon manggagaling ang referral sa karamihan ng iba.</p>
-      <div class="chips" role="group" aria-label="Para kanino">${[...WHO].map(([k, v]) => `<a class="chip" href="#/walang-sakit?para=${k}"${who === k ? ' aria-current="true"' : ""}>${v}</a>`).join("")}</div>
-      ${rowList(list.map((b) => linkRow("#/benepisyo/" + b.id, b.name, b.sum)))}
-      <section><h2>Hindi pa miyembro?</h2><p>Libre ang pagpaparehistro.</p><a class="button" href="#/gabay?buksan=rehistro">Paano magparehistro</a></section>`;
+    title(t("healthyTitle"));
+    const who = WHO.some((w) => w[0] === params.get("para")) ? params.get("para") : "lahat";
+    view.innerHTML = `${benefitTabs(true)}${head(t("healthyTitle"), t("healthyLead"))}
+      <h2 class="small">${t("forWho")}</h2>${chips(t("forWho"), WHO.map(([k, name]) => ["#/walang-sakit?para=" + k, t(name), k === who]))}
+      ${benefitTiles(benefits.filter((b) => b.healthy && (who === "lahat" || b.who.includes(who))))}
+      <section><p>${t("notMember")}</p><a class="button" href="#/gabay?buksan=rehistro">${t("howRegister")}</a></section>`;
   }
   function sickBenefits() {
-    title("Benepisyo kapag may sakit");
-    view.innerHTML = `<h1 tabindex="-1">Benepisyo kapag may sakit</h1><p class="lead">Kung alam mo ang pangalan ng sakit, mas mabilis kung <a href="#/">hahanapin mo ito</a>.</p>
-      ${rowList(benefits.filter((b) => !b.healthy).map((b) => linkRow("#/benepisyo/" + b.id, b.name, b.sum)))}
-      <section><h2>Kahit walang sakit</h2><a class="button" href="#/walang-sakit">Tingnan ang mga libre</a></section>`;
+    title(t("sickTitle"));
+    view.innerHTML = `${benefitTabs(false)}${head(t("sickTitle"), t("sickLead"))}<p><a class="button main" href="#/">${t("searchIllness")}</a></p>${benefitTiles(benefits.filter((b) => !b.healthy))}`;
   }
   function benefit(id) {
     const b = byId(benefits, id);
     if (!b) return notFound();
-    title(b.name);
+    title(tr(b, "name"));
     const forWhat = conditions.filter((c) => c.ben.includes(id));
-    view.innerHTML = `${back(b.healthy ? "#/walang-sakit" : "#/benepisyo", "Lahat ng benepisyo")}<h1 tabindex="-1">${esc(b.name)}</h1><p class="verdict">${esc(b.sum)}</p>
-      <section><h2>Ano ang makukuha</h2><ul class="plain">${b.what.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${b.note ? `<p class="note">${esc(b.note)}</p>` : ""}</section>
-      <section><h2>Paano gamitin</h2>${steps(b.how)}</section>
-      <section><h2>Saan pupunta</h2>${places(b.go)}</section>
-      ${id === "gamot" ? '<section><h2>Listahan ng gamot</h2><a class="button" href="#/gamot">Tingnan ang 135 gamot</a></section>' : ""}
-      ${forWhat.length && forWhat.length < 25 ? `<section><h2>Mga sakit na gumagamit nito</h2><p>${forWhat.map((c) => `<a href="#/sakit/${c.id}">${esc(c.name)}</a>`).join(", ")}</p></section>` : ""}${sources(b.src)}`;
+    view.innerHTML = `${back(b.healthy ? "#/walang-sakit" : "#/benepisyo")}<div class="answer-card">${head(tr(b, "name"))}<p class="verdict">${esc(tr(b, "sum"))}</p></div>
+      <section><h2>${t("whatGet")}</h2>${lines(tr(b, "what"), "ul", "plain")}${b.note ? `<p class="note">${esc(tr(b, "note"))}</p>` : ""}</section>
+      <section><h2>${t("howUse")}</h2>${lines(tr(b, "how"), "ol", "steps")}</section>
+      <section><h2>${t("whereGo")}</h2>${places(b.go)}</section>
+      ${id === "gamot" ? `<section><a class="button main" href="#/gamot">${t("seeMeds")}</a></section>` : ""}
+      ${forWhat.length && forWhat.length < 25 ? `<section><h2>${t("usedFor")}</h2><p>${forWhat.map((c) => `<a href="#/sakit/${c.id}">${esc(tr(c, "name"))}</a>`).join(", ")}</p></section>` : ""}${sources(b.src)}`;
   }
 
   // ---------- Medicines
   function meds(params) {
-    title("Mga gamot na sagot ng PhilHealth");
-    const groups = [...new Set(medicines.map((m) => m.group))];
-    view.innerHTML = `<h1 tabindex="-1">Mga gamot na sagot ng PhilHealth</h1>
-      <p class="lead">135 gamot, hanggang ₱20,000 bawat tao bawat taon${is2027 ? "" : " simula Enero 1, 2027"}. Libre ito sa GAMOT na botika kapag may reseta ng YAKAP doctor.</p>
-      <p><a href="#/benepisyo/gamot">Paano kumuha ng gamot</a></p>
-      <div class="filters"><div><label for="mq">Pangalan o para saan</label><input id="mq" type="search" maxlength="80" autocomplete="off" value="${esc(params.get("q") || "")}"></div>
-      <div><label for="mg">Uri</label><select id="mg"><option value="">Lahat ng uri</option>${groups.map((g) => `<option>${esc(g)}</option>`).join("")}</select></div></div>
-      <p class="count" id="mcount" role="status"></p><div id="mlist"></div>
-      <p class="sub">Ang mga presyo ay galing sa scanned na listahan ng PhilHealth at mano-manong isinulat at sinuri. Kasama sa paghahanap ang ilang brand name, pero generic ang nasa listahan. Hindi sagot ang branded na mas mahal sa presyong ito.</p>
-      ${sources(["https://www.philhealth.gov.ph/circulars/2026/PC2026-0022.pdf", "https://www.philhealth.gov.ph/circulars/2026/PC2026-0007.pdf"])}`;
-    const q = document.getElementById("mq"), g = document.getElementById("mg");
+    title(t("medsTitle"));
+    const groups = [...new Map(medicines.map((m) => [m.group, tr(m, "group")]))];
+    view.innerHTML = `${head(t("medsTitle"), t(is2027 ? "medsLeadNow" : "medsLeadSoon"))}
+      <p class="actions"><a class="button" href="#/benepisyo/gamot">${t("howMeds")}</a><a class="button" href="#/ospital?t=gamot">${t("findPharmacy")}</a></p>
+      <div class="filters"><div><label for="mq">${t("medSearch")}</label><input id="mq" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" value="${esc(params.get("q") || "")}"></div>
+      <div><label for="mg">${t("medType")}</label><select id="mg"><option value="">${t("all")}</option>${groups.map(([k, name]) => `<option value="${esc(k)}">${esc(name)}</option>`).join("")}</select></div></div>
+      <p class="found" id="mcount" role="status"></p><div id="mlist"></div>
+      <p class="sub">${t("medFoot")}</p>${sources(["https://www.philhealth.gov.ph/circulars/2026/PC2026-0022.pdf", "https://www.philhealth.gov.ph/circulars/2026/PC2026-0007.pdf"])}`;
+    const q = $("mq"), g = $("mg"), box = $("mlist");
+    g.value = groups.some((x) => x[0] === params.get("uri")) ? params.get("uri") : "";
+    let shown = 20;
     const show = () => {
       const list = (q.value.trim() ? searchMedicines(medicines, q.value) : [...medicines].sort((a, b) => a.name.localeCompare(b.name))).filter((m) => !g.value || m.group === g.value);
-      document.getElementById("mcount").textContent = `${list.length} gamot`;
-      document.getElementById("mlist").innerHTML = list.length ? list.map((m) => medRow(m, list.length === 1)).join("") : '<div class="state"><p>Wala sa listahan ang gamot na ito. Subukan ang generic name, na nakasulat sa kahon ng gamot. Kung wala pa rin, itanong sa doktor kung may kapalit na nasa listahan.</p></div>';
+      $("mcount").textContent = t("medCount", { n: list.length });
+      box.innerHTML = list.length ? `<div class="folds">${list.slice(0, shown).map((m) => medRow(m, list.length === 1)).join("")}</div>${moreButton("mmore", list.length - shown)}` : `<div class="state"><p>${t("medNone")}</p></div>`;
+      onMore("mmore", box, ".med", shown, () => { shown += 40; show(); });
     };
-    q.addEventListener("input", show);
-    g.addEventListener("change", show);
+    const refresh = () => { shown = 20; setHash("#/gamot", { q: q.value.trim(), uri: g.value }); show(); };
+    q.addEventListener("input", refresh);
+    g.addEventListener("change", refresh);
     show();
   }
 
-  // ---------- Hospitals, clinics and pharmacies
-  const PAGE = 20;
+  // ---------- Hospitals, clinics and pharmacies: first what, then where
+  const PAGE = 12, SMALL_LIST = 60;
   function finder(params) {
-    title("Ospital, clinic at botika");
-    const type = PLACES[params.get("t")] ? params.get("t") : "hosp";
-    view.innerHTML = `<h1 tabindex="-1">Hanapin ang ospital, clinic o botika</h1>
-      <div class="filters"><div class="wide"><label for="ft">Ano ang kailangan mo</label><select id="ft">${Object.entries(PLACES).map(([k, [n, d]]) => `<option value="${k}"${k === type ? " selected" : ""}>${esc(n)}: ${esc(d)}</option>`).join("")}</select></div>
-      <div><label for="fp">Probinsya o lungsod</label><select id="fp"><option value="">Lahat</option></select></div>
-      <div><label for="fq">Bayan, lungsod o pangalan</label><input id="fq" type="search" maxlength="80" autocomplete="off" value="${esc(params.get("q") || "")}"></div>
-      <div id="fxbox" hidden><label for="fx" id="fxl"></label><select id="fx"></select></div>
-      <div><label for="fs">Public o private</label><select id="fs"><option value="">Pareho</option><option value="G">Public (gobyerno)</option><option value="P">Private</option></select></div></div>
-      <div id="found">${waiting("listahan")}</div>`;
-    const el = (id) => document.getElementById(id);
-    const save = () => {
-      const p = new URLSearchParams({ t: el("ft").value });
-      for (const [k, id] of [["p", "fp"], ["q", "fq"], ["x", "fx"], ["s", "fs"]]) if (el(id).value.trim()) p.set(k, el(id).value.trim());
-      history.replaceState(null, "", "#/ospital?" + p);
-    };
-    el("fs").value = ["G", "P"].includes(params.get("s")) ? params.get("s") : "";
-    let shown = PAGE, turn = 0;
-
-    async function open(keep) {
-      const id = el("ft").value, mine = ++turn;
-      el("found").innerHTML = waiting("listahan");
-      let list;
-      try { list = await loadList(id); } catch (e) { if (mine === turn && el("found")) el("found").innerHTML = failed; return; }
-      if (mine !== turn || !el("found")) return;
-      const names = placeNames(list.provs);
-      // Some lists name each city and some only the province, so fall back to the place around it
-      const old = keep.p, around = parentOf([old, / City$|^(Manila|Pateros)$/.test(old) ? "NCR at Rizal" : ""]);
-      el("fp").innerHTML = '<option value="">Lahat</option>' + names.map((n) => `<option>${esc(n)}</option>`).join("");
-      el("fp").value = names.includes(old) ? old : names.includes(around) ? around : "";
-      el("fxbox").hidden = !EXTRA_LABEL[id];
-      el("fx").innerHTML = "";
-      if (EXTRA_LABEL[id]) {
-        el("fxl").textContent = EXTRA_LABEL[id];
+    const type = PLACES.includes(params.get("t")) ? params.get("t") : "";
+    if (!type) {
+      title(t("placesTitle"));
+      const list = (ids, named) => tiles(ids.map((id) => tile("#/ospital?t=" + id, t(id), t(id + "Sub"), named ? PLACE_ICON[id] : "")));
+      view.innerHTML = `${head(t("placesTitle"), t("placesLead"))}${list(MAIN_PLACES, true)}<section><h2>${t("placesMore")}</h2>${list(MORE_PLACES)}</section>`;
+      return;
+    }
+    title(t(type));
+    view.innerHTML = `${back("#/ospital")}${head(t(type), esc(t(type + "Sub")))}
+      <div class="ask"><label for="fq">${t("whereAreYou")}</label><input id="fq" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="${t("whereHint")}" value="${esc(params.get("q") ?? recall("place"))}">
+      <div id="quick"></div></div>
+      <details class="fold" data-keep="filters"${params.get("s") || params.get("x") ? " open" : ""}><summary>${t("moreFilters")}</summary><div class="filters">
+      ${EXTRA_LABEL[type] ? `<div><label for="fx">${t(EXTRA_LABEL[type])}</label><select id="fx"></select></div>` : ""}
+      <div><label for="fs">${t("sector")}</label><select id="fs"><option value="">${t("both")}</option><option value="G">${t("pub")}</option><option value="P">${t("priv")}</option></select></div></div></details>
+      <div id="found">${waiting()}</div>`;
+    const fq = $("fq"), fx = $("fx"), fs = $("fs"), box = $("found");
+    fs.value = ["G", "P"].includes(params.get("s")) ? params.get("s") : "";
+    let shown = PAGE, list, everything = false;
+    async function open() {
+      box.innerHTML = waiting();
+      try { await load("providers/" + type); } catch (e) { box.innerHTML = failed(); return; }
+      list = window.PHL_PROVIDERS[type];
+      if (!box.isConnected) return;
+      $("quick").innerHTML = `<p class="sub" id="quicktext">${t("orPick")}</p><div class="chips" role="group" aria-labelledby="quicktext">${busiest(list, 6).map((n) => `<button type="button" class="chip" data-place="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
+      if (fx) {
         const kinds = [...new Set(list.rows.map((r) => r[6].split("|")[0]))].sort();
-        el("fx").innerHTML = '<option value="">Lahat</option>' + kinds.map((k) => `<option value="${esc(k)}">${esc(LEVELS[k] || k)}</option>`).join("");
-        el("fx").value = kinds.includes(keep.x) ? keep.x : "";
+        fx.innerHTML = `<option value="">${t("all")}</option>` + kinds.map((k) => `<option value="${esc(k)}">${esc(kindName(k))}</option>`).join("");
+        fx.value = kinds.includes(params.get("x")) ? params.get("x") : "";
       }
-      show(list);
+      show();
+      restoreScroll();
     }
-    function show(list) {
-      const words = clean(el("fq").value).split(" ").filter(Boolean), prov = el("fp").value, kind = el("fx").value, sector = el("fs").value;
-      const hits = list.rows.filter((r) => inPlace(list.provs[r[3]], prov) && (!kind || r[6].split("|")[0] === kind) && (!sector || r[5] === sector) &&
-        words.every((w) => clean(`${r[0]} ${r[1]} ${r[2]} ${list.provs[r[3]][0]}`).includes(w)));
-      el("found").innerHTML = `<p class="count" role="status">${plural(hits.length)} nakita. Listahan ng PhilHealth, ${longDate(list.asOf)}.</p>
-        ${hits.length ? `<ul class="cards">${hits.slice(0, shown).map((r) => facility(r, list)).join("")}</ul>${hits.length > shown ? `<button type="button" class="button" id="fmore">Ipakita pa (${plural(hits.length - shown)})</button>` : ""}
-        <p class="note">Tumawag muna bago pumunta. Itanong kung accredited pa sila ng PhilHealth at kung bukas ang serbisyong kailangan mo.</p>`
-          : '<div class="state"><p>Walang nakita. Subukang piliin ang “Lahat” sa probinsya, o paikliin ang tina-type mo.</p></div>'}
-        <p class="sub"><a href="${esc(list.src)}" target="_blank" rel="noopener noreferrer">Opisyal na listahan ng PhilHealth</a></p>`;
-      const more = el("fmore");
-      if (more) more.addEventListener("click", () => { const at = shown; shown += PAGE; show(list); const next = el("found").querySelectorAll(".cards > li")[at]; if (next) next.focus(); });
+    function show() {
+      const typed = fq.value.trim(), result = findPlaces(list, typed, fx ? fx.value : "", fs.value), hits = result.rows;
+      if (!typed || result.area) remember("place", typed);
+      for (const b of $("quick").querySelectorAll("[data-place]")) b.setAttribute("aria-pressed", String(b.dataset.place.toLowerCase() === typed.toLowerCase()));
+      const official = `<p class="sub">${t("listOf", { d: longDate(list.asOf) })}. <a href="${esc(list.src)}" target="_blank" rel="noopener noreferrer">${t("officialList")}</a></p>`;
+      const all = `<button type="button" class="button" id="fall">${t("tryAll")}</button>`;
+      if (!typed && !everything && hits.length > SMALL_LIST) box.innerHTML = `<div class="state callout" role="status"><p>${t("pickFirst", { n: number(hits.length) })}</p>${all}</div>${official}`;
+      else box.innerHTML = `${hits.length ? `<p class="found" role="status">${t("found", { n: number(hits.length) })}</p><p class="note">${t("callFirst")}</p><ul class="cards">${hits.slice(0, shown).map((r) => facility(r, list)).join("")}</ul>${moreButton("fmore", hits.length - shown)}` : `<div class="state" role="status"><p>${t("noPlace")}</p>${typed ? all : ""}</div>`}${official}`;
+      onMore("fmore", box, ".cards > li", shown, () => { shown += PAGE * 2; show(); });
+      if ($("fall")) $("fall").addEventListener("click", () => { fq.value = ""; everything = true; refresh(); fq.focus(); });
     }
-    const refresh = () => { shown = PAGE; save(); const list = (window.PHL_PROVIDERS || {})[el("ft").value]; if (list) show(list); };
-    el("ft").addEventListener("change", () => { shown = PAGE; const keep = { p: el("fp").value, x: "" }; open(keep).then(() => el("ft") && save()); });
-    for (const id of ["fp", "fx", "fs"]) el(id).addEventListener("change", refresh);
-    el("fq").addEventListener("input", refresh);
-    el("found").addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) open({ p: el("fp").value, x: el("fx").value }); });
-    open({ p: params.get("p") || "", x: params.get("x") || "" });
+    const refresh = () => {
+      shown = PAGE;
+      setHash("#/ospital", { t: type, q: fq.value.trim(), x: fx ? fx.value : "", s: fs.value });
+      if (list) show();
+    };
+    for (const el of [fx, fs]) if (el) el.addEventListener("change", refresh);
+    fq.addEventListener("input", refresh);
+    $("quick").addEventListener("click", (e) => { const b = e.target.closest("[data-place]"); if (b) { fq.value = b.dataset.place; refresh(); } });
+    box.addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) open(); });
+    open();
   }
   function facility(r, list) {
-    const [name, street, town, prov, phone, sector, extra] = r;
-    const where = [street, town, list.provs[prov][0]].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
+    const [name, street, town, prov, phone, sector, extra] = r, province = list.provs[prov][0];
+    const where = [street, town, province].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
     const [kind, beds] = extra.split("|");
-    const about = [sector === "G" ? "Public" : sector === "P" ? "Private" : "", LEVELS[kind] || kind, beds ? beds + " kama" : ""].filter(Boolean).join(" · ");
-    const calls = phone.split(/\s*\/\s*/).filter(Boolean).map((p) => { const digits = p.replace(/(loc|ext|local).*/i, "").replace(/\D/g, ""); return digits.length >= 7 && digits.length <= 12 ? `<a href="tel:${digits}">${esc(p)}</a>` : esc(p); }).join(", ");
-    return `<li tabindex="-1"><h3>${esc(name)}</h3><p>${esc(where)}</p><p class="sub">${esc(about)}</p><p>${calls ? "Tawag: " + calls : "Walang numero sa listahan"} · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(name + ", " + town + ", " + list.provs[prov][0])}" target="_blank" rel="noopener noreferrer">Mapa</a></p></li>`;
+    const about = [sector === "G" ? t("publicShort") : sector === "P" ? t("priv") : "", kindName(kind), beds ? t("beds", { n: beds }) : ""].filter(Boolean).join(" · ");
+    const calls = phone.split(/\s*\/\s*/).filter(Boolean).map((p) => {
+      const digits = p.replace(/(loc|ext|local).*/i, "").replace(/\D/g, "");
+      return digits.length >= 7 && digits.length <= 12 ? `<a class="button" href="tel:${digits}" aria-label="${esc(t("call", { p }))}">${icon("phone")}${esc(p)}</a>` : `<span class="sub">${esc(p)}</span>`;
+    }).join("");
+    return `<li tabindex="-1"><h2>${esc(name)}</h2><p>${esc(where)}</p><p class="sub">${esc(about)}</p><p class="actions">${calls || `<span class="sub">${t("noPhone")}</span>`}<a class="button" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(name + ", " + town + ", " + province)}" target="_blank" rel="noopener noreferrer">${icon("pin")}${t("map")}</a></p></li>`;
   }
 
   // ---------- The whole official list, for people who want to study it
-  const KIND = ["Sakit", "Operasyon o procedure", "Espesyal na package"];
   function fullList(params) {
-    title("Buong opisyal na listahan");
-    view.innerHTML = `<h1 tabindex="-1">Buong opisyal na listahan</h1><p class="lead">Lahat ng sakit, operasyon at package na may halaga ang PhilHealth. Nasa English ang mga pangalan, gaya ng nasa dokumento ng PhilHealth.</p>
-      <div class="filters"><div><label for="lq">Pangalan sa English o code</label><input id="lq" type="search" maxlength="80" autocomplete="off" value="${esc(params.get("q") || "")}"></div>
-      <div><label for="lk">Uri</label><select id="lk"><option value="">Lahat</option>${KIND.map((k, i) => `<option value="${i}">${k}</option>`).join("")}</select></div>
-      <div><label for="ls">Ayos</label><select id="ls"><option value="">Ayon sa listahan</option><option value="high">Pinakamataas na halaga</option><option value="low">Pinakamababang halaga</option><option value="name">A hanggang Z</option></select></div></div>
-      <div id="lfound">${waiting("buong listahan")}</div>`;
-    const el = (id) => document.getElementById(id);
-    if (["high", "low", "name"].includes(params.get("ayos"))) el("ls").value = params.get("ayos");
-    let shown = 50, hits = [];
+    title(t("fullTitle"));
+    const KIND = [t("kIllness"), t("kProcedure"), t("kPackage")];
+    view.innerHTML = `${back("#/")}${head(t("fullTitle"), t("fullLead"))}
+      <div class="filters"><div><label for="lq">${t("fullSearch")}</label><input id="lq" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" value="${esc(params.get("q") || "")}"></div>
+      <div><label for="lk">${t("kind")}</label><select id="lk"><option value="">${t("all")}</option>${KIND.map((k, i) => `<option value="${i}">${k}</option>`).join("")}</select></div>
+      <div><label for="ls">${t("order")}</label><select id="ls"><option value="">${t("asListed")}</option><option value="high">${t("high")}</option><option value="low">${t("low")}</option><option value="name">${t("az")}</option></select></div></div>
+      <div id="lfound">${waiting()}</div>`;
+    const lq = $("lq"), lk = $("lk"), ls = $("ls"), box = $("lfound");
+    if (["0", "1", "2"].includes(params.get("uri"))) lk.value = params.get("uri");
+    if (["high", "low", "name"].includes(params.get("ayos"))) ls.value = params.get("ayos");
+    let shown = 20;
     async function open() {
-      el("lfound").innerHTML = waiting("buong listahan");
-      try { await loadRates(); } catch (e) { if (el("lfound")) el("lfound").innerHTML = failed; return; }
-      if (el("lfound")) show();
+      box.innerHTML = waiting();
+      try { await load("rates"); } catch (e) { box.innerHTML = failed(); return; }
+      if (box.isConnected) { show(); restoreScroll(); }
     }
     function show() {
       const R = window.PHL_RATES;
       if (!R) return;
-      hits = filterRates(R.rows, R.groups, { q: el("lq").value, kind: el("lk").value, sort: el("ls").value });
-      el("lfound").innerHTML = `<p class="count" role="status">${plural(hits.length)} sa ${plural(R.rows.length)}</p>
-        ${hits.length ? `<button type="button" class="button" id="lcsv">I-download ang ${hits.length === R.rows.length ? "buong listahan" : "nakita"} (CSV, bukas sa Excel)</button>
-        <ul class="cards rates">${hits.slice(0, shown).map((r) => { const [first, ...also] = r[1].split("; "); return `<li tabindex="-1"><div><h3>${esc(first)}</h3>${also.length ? `<p class="sub">Tinatawag ding: ${esc(also.join("; "))}</p>` : ""}<p class="sub">${KIND[r[4]]}${r[0] === "Z" ? "" : " · Code " + esc(r[0])}${/^\w+ \d+, \d{4}$/.test(r[6]) ? " · Mula " + esc(r[6]) : ""}</p></div><p class="price">${r[2] ? peso(r[2]) : "Walang nakalistang halaga"}${r[3] ? `<span class="sub">${peso(r[3])} sa infirmary</span>` : ""}</p></li>`; }).join("")}</ul>
-        ${hits.length > shown ? `<button type="button" class="button" id="lmore">Ipakita pa (${plural(hits.length - shown)})</button>` : ""}`
-          : '<div class="state"><p>Walang nakita. Subukan ang English na pangalan, halimbawa “pneumonia” sa halip na “pulmonya”. Kung wala pa rin, itanong sa PhilHealth: <a href="tel:+63286622588">(02) 8662-2588</a>.</p></div>'}
-        ${sources(["https://www.philhealth.gov.ph/circulars/2024/PC2024-0037.pdf"])}<p class="sub"><a href="https://www.philhealth.gov.ph/services/acr/" target="_blank" rel="noopener noreferrer">Case rates search ng PhilHealth</a></p>`;
-      const more = el("lmore"), save = el("lcsv");
-      if (more) more.addEventListener("click", () => { const at = shown; shown += 50; show(); const next = el("lfound").querySelectorAll(".cards > li")[at]; if (next) next.focus(); });
-      if (save) save.addEventListener("click", () => download("philhealth-listahan.csv", [["Code", "Name", "Group", "Type", "Amount (PHP)", "Infirmary amount (PHP)", "Effective from or source"], ...hits.map((r) => [r[0], r[1], R.groups[r[5]], ["Illness", "Procedure", "Special package"][r[4]], r[2] || "", r[3] || "", r[6]])]));
+      const hits = filterRates(R.rows, R.groups, { q: lq.value, kind: lk.value, sort: ls.value });
+      box.innerHTML = `<p class="found" role="status">${t("ofTotal", { n: number(hits.length), t: number(R.rows.length) })}</p>
+        ${hits.length ? `<p><button type="button" class="button" id="lcsv">${t(hits.length === R.rows.length ? "csvAll" : "csvSome")}</button></p>
+        <ul class="cards rates">${hits.slice(0, shown).map((r) => { const [first, ...also] = r[1].split("; "); return `<li tabindex="-1"><div><h2>${esc(first)}</h2>${also.length ? `<p class="sub">${esc(t("alsoCalled", { x: also.join("; ") }))}</p>` : ""}<p class="sub">${KIND[r[4]]}${r[0] === "Z" ? "" : ` · ${t("code")} ` + esc(r[0])}${/^\w+ \d+, \d{4}$/.test(r[6]) ? " · " + esc(t("since", { d: r[6] })) : ""}</p></div><p class="price">${r[2] ? peso(r[2]) : t("noListed")}${r[3] ? `<span class="sub">${t("inInfirmary", { a: peso(r[3]) })}</span>` : ""}</p></li>`; }).join("")}</ul>${moreButton("lmore", hits.length - shown)}`
+          : `<div class="state"><p>${t("fullNone")}</p><p>${t("callHotline")} ${hotline}</p></div>`}
+        ${sources(["https://www.philhealth.gov.ph/circulars/2024/PC2024-0037.pdf"])}<p class="sub"><a href="https://www.philhealth.gov.ph/services/acr/" target="_blank" rel="noopener noreferrer">${t("acr")}</a></p>`;
+      onMore("lmore", box, ".cards > li", shown, () => { shown += 40; show(); });
+      if ($("lcsv")) $("lcsv").addEventListener("click", () => download("philhealth-list.csv", [["Code", "Name", "Group", "Type", "Amount (PHP)", "Infirmary amount (PHP)", "Effective from or source"], ...hits.map((r) => [r[0], r[1], R.groups[r[5]], ["Illness", "Procedure", "Special package"][r[4]], r[2] || "", r[3] || "", r[6]])]));
     }
-    const refresh = () => { shown = 50; const p = new URLSearchParams(); if (el("lq").value.trim()) p.set("q", el("lq").value.trim()); if (el("ls").value) p.set("ayos", el("ls").value); history.replaceState(null, "", "#/listahan" + (String(p) ? "?" + p : "")); show(); };
+    const refresh = () => { shown = 20; setHash("#/listahan", { q: lq.value.trim(), uri: lk.value, ayos: ls.value }); show(); };
     let timer;
-    el("lq").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => el("lq") && refresh(), 150); });
-    el("lk").addEventListener("change", refresh);
-    el("ls").addEventListener("change", refresh);
-    el("lfound").addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) open(); });
+    lq.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => lq.isConnected && refresh(), 150); });
+    lk.addEventListener("change", refresh);
+    ls.addEventListener("change", refresh);
+    box.addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) open(); });
     open();
   }
   function download(name, rows) {
@@ -313,64 +326,121 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
 
-  // ---------- Guide and sources: the text lives in index.html as templates
-  function fromTemplate(id, name) {
+  // ---------- Guide, sources, SSS: text is in index.html, one template per language
+  function fromTemplate(id, name, parent) {
     title(name);
-    view.replaceChildren(document.getElementById(id).content.cloneNode(true));
+    view.innerHTML = parent ? back(parent) : "";
+    view.append($(id + "-" + lang).content.cloneNode(true));
   }
+  let income = "", payer = "employed";
   function guide(params) {
-    fromTemplate("guide", "Gabay sa PhilHealth");
-    const wanted = document.getElementById("g-" + params.get("buksan"));
-    if (wanted) { wanted.open = true; requestAnimationFrame(() => wanted.scrollIntoView({ block: "start" })); }
-    const type = document.getElementById("ctype"), income = document.getElementById("cincome"), out = document.getElementById("cout");
+    fromTemplate("guide", t("guideTitle"));
+    const wanted = $("g-" + params.get("buksan"));
+    if (wanted) { wanted.open = true; wanted.scrollIntoView({ block: "start" }); }
+    const type = $("ctype"), amount = $("cincome"), out = $("cout");
+    type.value = payer;
+    amount.value = income;
     const show = () => {
-      const r = contribution(type.value, income.value);
-      if (income.value === "") { out.innerHTML = "<p>Ilagay ang buwanang kita para makita ang hulog.</p>"; return; }
-      if (!r) { out.innerHTML = "<p>Maglagay ng halagang 0 pataas, numero lang.</p>"; return; }
-      out.innerHTML = `<p class="big">${peso(r.member)} <span>bawat buwan ang hulog mo</span></p><p>${type.value === "self" ? "" : `Hulog ng employer: ${peso(r.employer)} bawat buwan. `}Kabuuan mo sa isang taon: ${peso(r.year)}.</p>`;
+      payer = type.value;
+      income = amount.value;
+      const r = contribution(payer, income);
+      if (!r) { out.innerHTML = `<p>${t(income === "" && !amount.validity.badInput ? "cAsk" : "cBad")}</p>`; return; }
+      out.innerHTML = `<p class="big">${peso(r.member)} <span>${t("cMonth")}</span></p><p>${payer === "self" ? "" : t("cEmployer", { a: peso(r.employer) }) + " "}${t("cYear", { a: peso(r.year) })}</p>`;
     };
     type.addEventListener("change", show);
-    income.addEventListener("input", show);
+    amount.addEventListener("input", show);
     show();
   }
-
   function notFound() {
-    title("Hindi nakita ang pahina");
-    view.innerHTML = '<h1 tabindex="-1">Hindi nakita ang pahinang ito</h1><p>Baka luma na ang link. Hanapin na lang ang sakit o gamot.</p><a class="button main" href="#/">Bumalik sa paghahanap</a>';
+    title(t("lostTitle"));
+    view.innerHTML = `${head(t("lostTitle"), t("lostText"))}<a class="button main" href="#/">${t("lostButton")}</a>`;
   }
-  const title = (t) => { document.title = t ? t + " | PhilHealth Lite" : "PhilHealth Lite: hanapin ang sakit, benepisyo at gamot"; };
+  const title = (name) => { document.title = name ? name + " | PhilHealth Lite" : t("siteTitle"); };
 
-  // ---------- Which page to show
-  const OLD = { who: "gabay?buksan=sino", register: "gabay?buksan=rehistro", contribution: "gabay?buksan=hulog", claim: "gabay?buksan=claim", faq: "gabay", links: "gabay?buksan=tawag", benefits: "benepisyo", illnesses: "", yakap: "benepisyo/yakap" };
-  let started = false;
-  function route() {
-    const hash = location.hash.slice(1);
-    if (hash === "gov") return location.replace("sss-pagibig.html");
-    if (hash in OLD) return location.replace("#/" + OLD[hash]);
-    const [path, query = ""] = hash.replace(/^\//, "").split("?");
+  // ---------- Address, scroll position and which page to show
+  const spots = new Map();
+  const openFolds = () => [...view.querySelectorAll("details[open]")].map((d) => d.id || d.dataset.keep).filter(Boolean);
+  const reopen = (names) => { for (const d of view.querySelectorAll("details")) if (names.includes(d.id || d.dataset.keep)) d.open = true; };
+  let here = location.hash, returning = false, restoring = 0;
+  function setHash(page, values) {
+    const p = new URLSearchParams(Object.entries(values).filter((x) => x[1]));
+    history.replaceState(null, "", page + (String(p) ? "?" + p : ""));
+    here = location.hash;
+  }
+  // Going back returns to the same place on the page, also after a list has finished loading
+  function restoreScroll() { if (restoring) window.scrollTo(0, restoring); restoring = 0; }
+
+  const OLD = { who: "gabay?buksan=sino", register: "gabay?buksan=rehistro", contribution: "gabay?buksan=hulog", claim: "gabay?buksan=claim", faq: "gabay", links: "gabay?buksan=tawag", benefits: "benepisyo", illnesses: "mga-sakit", yakap: "benepisyo/yakap", gov: "sss-pagibig" };
+  const TAB = { "": "", sakit: "", "mga-sakit": "", listahan: "", "walang-sakit": "benepisyo", benepisyo: "benepisyo", gamot: "gamot", ospital: "ospital", gabay: "gabay", "sss-pagibig": "gabay", pinagmulan: "gabay" };
+  function render() {
+    const [path, query = ""] = location.hash.slice(1).replace(/^\//, "").split("?");
     let [page, id] = path.split("/");
     try { id = id && decodeURIComponent(id); } catch (e) { id = ""; }
     const params = new URLSearchParams(query);
     title("");
     if (!page) home(params);
     else if (page === "sakit" && id) condition(id);
+    else if (page === "mga-sakit") allIllnesses();
     else if (page === "walang-sakit") healthy(params);
     else if (page === "benepisyo") id ? benefit(id) : sickBenefits();
     else if (page === "gamot") meds(params);
     else if (page === "ospital") finder(params);
     else if (page === "listahan") fullList(params);
     else if (page === "gabay") guide(params);
-    else if (page === "pinagmulan") fromTemplate("about", "Saan galing ang datos");
+    else if (page === "pinagmulan") fromTemplate("about", t("aboutTitle"), "#/gabay");
+    else if (page === "sss-pagibig") fromTemplate("sss", t("sssTitle"), "#/gabay");
     else notFound();
-    const tab = { "": "", sakit: "", listahan: "", "walang-sakit": "walang-sakit", benepisyo: byId(benefits, id)?.healthy ? "walang-sakit" : "", gamot: "gamot", ospital: "ospital", gabay: "gabay" }[page];
-    for (const a of document.querySelectorAll("nav a")) a.toggleAttribute("aria-current", false), a.getAttribute("href") === "#/" + tab && a.setAttribute("aria-current", "page");
-    if (started) {
-      if (!params.get("buksan")) window.scrollTo(0, 0);
-      view.querySelector("h1")?.focus({ preventScroll: true });
+    for (const a of document.querySelectorAll("nav a")) {
+      if (a.dataset.tab === TAB[page]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
-    started = true;
+    return params;
   }
-  document.getElementById("skip").addEventListener("click", () => view.querySelector("h1")?.focus());
+  function route() {
+    const old = location.hash.slice(1);
+    if (old in OLD) return location.replace("#/" + OLD[old]);
+    here = location.hash;
+    const params = render();
+    const spot = returning && spots.get(here);
+    if (spot) reopen(spot.open);
+    restoring = spot ? spot.y : 0;
+    if (!params.get("buksan")) window.scrollTo(0, restoring);
+    view.querySelector("h1")?.focus({ preventScroll: true });
+    returning = false;
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = lang === "en" ? "en" : "fil";
+    document.querySelector('meta[name="description"]').content = t("siteDesc");
+    for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+    for (const el of document.querySelectorAll("[data-label]")) el.setAttribute("aria-label", t(el.dataset.label));
+    for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  }
+  function setLanguage(next) {
+    if (next === lang) return;
+    lang = next;
+    remember("lang", lang);
+    if (location.search) history.replaceState(null, "", location.pathname + location.hash); // a shared ?lang= link must not undo this choice
+    const open = openFolds();
+    restoring = window.scrollY;
+    applyLanguage();
+    render();
+    reopen(open);
+    window.scrollTo(0, restoring);
+  }
+
+  let visited = 0, clicked = false;
+  document.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-lang]"), jump = e.target.closest("[data-jump]"), backLink = e.target.closest("[data-back]"), link = e.target.closest('a[href^="#/"]');
+    if (go) return setLanguage(go.dataset.lang);
+    if (jump) { const to = $(jump.dataset.jump); to.scrollIntoView({ block: "start" }); to.querySelector("h2").focus({ preventScroll: true }); return; }
+    if (backLink && visited) { e.preventDefault(); history.back(); return; }
+    if (link && link.getAttribute("href") !== here) { spots.set(here, { y: window.scrollY, open: openFolds() }); visited++; clicked = true; }
+  });
+  window.addEventListener("popstate", () => { returning = !clicked; clicked = false; });
+  $("skip").addEventListener("click", () => view.querySelector("h1")?.focus());
   window.addEventListener("hashchange", route);
-  route();
+
+  applyLanguage();
+  const first = location.hash.slice(1);
+  if (first in OLD) location.replace("#/" + OLD[first]); else render();
 })();

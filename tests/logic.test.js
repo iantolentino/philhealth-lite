@@ -66,12 +66,11 @@ test("facility lists have every row, with a real place", () => {
 
 test("a province includes its cities, and every place name is a real one", () => {
   const { rows, provs } = LISTS.hosp;
-  const count = (p) => rows.filter((r) => L.inPlace(provs[r[3]], p)).length;
+  const count = (p) => rows.filter((r) => (provs[r[3]][0] === p || L.parentOf(provs[r[3]]) === p)).length;
   const named = (p) => rows.filter((r) => provs[r[3]][0] === p).length;
   assert.equal(count("Cebu"), named("Cebu") + named("Cebu City") + named("Lapu-Lapu City") + named("Mandaue City"));
   assert.equal(count("Cebu City"), named("Cebu City"));
   assert.ok(count("Metro Manila") > 100 && named("Rizal") > 0);
-  assert.equal(count(""), rows.length);
   const all = new Set(Object.values(LISTS).flatMap((l) => l.provs.map((p) => p[0])));
   const provinces = `Abra Apayao Benguet Ifugao Kalinga|Mountain Province|Ilocos Norte|Ilocos Sur|La Union|Pangasinan|Batanes|Cagayan|Isabela|Nueva Vizcaya|Quirino|Aurora|Bataan|Bulacan|Nueva Ecija|Pampanga|Tarlac|Zambales|Cavite|Laguna|Quezon|Rizal|Batangas|Marinduque|Occidental Mindoro|Oriental Mindoro|Palawan|Romblon|Albay|Camarines Norte|Camarines Sur|Catanduanes|Masbate|Sorsogon|Aklan|Antique|Capiz|Guimaras|Iloilo|Negros Occidental|Bohol|Cebu|Negros Oriental|Siquijor|Biliran|Eastern Samar|Leyte|Northern Samar|Southern Leyte|Western Samar|Zamboanga Sibugay|Zamboanga del Norte|Zamboanga del Sur|Bukidnon|Camiguin|Lanao del Norte|Misamis Occidental|Misamis Oriental|Davao Occidental|Davao Oriental|Davao de Oro|Davao del Norte|Davao del Sur|North Cotabato|Sarangani|South Cotabato|Sultan Kudarat|Agusan del Norte|Agusan del Sur|Dinagat Islands|Surigao del Norte|Surigao del Sur|Basilan|Lanao del Sur|Maguindanao del Norte|Maguindanao del Sur|Sulu|Tawi-Tawi|Metro Manila|Manila|Pateros`
     .replace("Abra Apayao Benguet Ifugao Kalinga", "Abra|Apayao|Benguet|Ifugao|Kalinga").split("|");
@@ -97,4 +96,55 @@ test("the official list can be filtered, sorted and exported", () => {
   const high = f({ sort: "high" });
   assert.ok(high[0][2] >= high[1][2]);
   assert.match(L.csv([['=1+1', 'a"b']]), /"'=1\+1","a""b"/);
+});
+
+test("English words find the same illnesses, whichever language is on screen", () => {
+  const cases = { "cough": "ubo-sipon", "fever": "lagnat", "pneumonia": "pulmonya", "high blood": "altapresyon", "cataract": "katarata", "dog bite": "kagat", "childbirth": "panganganak", "diarrhea": "pagtatae",
+    "kidney failure": "kidney", "is asthma covered": "hika", "tooth": "ngipin", "how much is dengue": "dengue", "gallstones": "gallstones", "seizure": "kumbulsyon" };
+  for (const [q, id] of Object.entries(cases)) assert.equal(first(q), id, q);
+});
+
+test("one box finds places by town, city, province, nickname or hospital name", () => {
+  const top = (q, id = "hosp") => { const r = L.findPlaces(LISTS[id], q).rows[0]; return r && `${r[2]}, ${LISTS[id].provs[r[3]][0]}`; };
+  assert.match(top("Cebu City"), /Cebu City$/);
+  assert.match(top("Quezon"), /, (Quezon|Lucena City)$/); // Lucena is in Quezon province
+  assert.match(top("Calamba"), /^Calamba, Laguna$/);
+  for (const q of ["qc", "QUEZON CITY", "quezon city"]) assert.match(top(q), /Quezon City$/, q);
+  assert.equal(L.findPlaces(LISTS.hosp, "ncr").rows.length, L.findPlaces(LISTS.hosp, "Metro Manila").rows.length);
+  assert.ok(L.findPlaces(LISTS.hosp, "st lukes").rows.some((r) => /luke/i.test(r[0])));
+  assert.equal(L.findPlaces(LISTS.hosp, "st lukes").area, false);
+  assert.equal(L.findPlaces(LISTS.hosp, "cebu").area, true);
+  assert.deepEqual(L.findPlaces(LISTS.hosp, "zzzz"), { rows: [], area: false });
+  assert.equal(L.findPlaces(LISTS.hosp, "").rows.length, LISTS.hosp.rows.length);
+});
+
+test("every quick button for a place shows results", () => {
+  for (const [id, list] of Object.entries(LISTS)) for (const name of L.busiest(list, 6)) assert.ok(L.findPlaces(list, name).rows.length > 0, id + " " + name);
+});
+
+test("every word on the screen exists in both languages", () => {
+  require("../js/text.js");
+  const { PHL_TEXT: T, PHL_KINDS: K } = window;
+  for (const [key, pair] of [...Object.entries(T), ...Object.entries(K)]) {
+    assert.equal(pair.length, 2, key);
+    assert.ok(pair.every((x) => x.trim()), key);
+    const slots = (x) => (x.match(/\{\w\}/g) || []).sort().join();
+    assert.equal(slots(pair[0]), slots(pair[1]), key);
+  }
+  const app = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8"), html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  for (const m of [...app.matchAll(/\bt\("(\w+)"/g), ...html.matchAll(/data-(?:t|label)="(\w+)"/g)]) assert.ok(T[m[1]], "missing text: " + m[1]);
+  for (const id of Object.keys(LISTS)) assert.ok(T[id] && T[id + "Sub"], id);
+  // Kinds shown in English must have no Tagalog left
+  for (const list of Object.values(LISTS)) for (const r of list.rows) { const k = r[6].split("|")[0]; assert.doesNotMatch(K[k] ? K[k][1] : k, /\b(ng|sa|na|bata|puso|hirap|buto|saklay|ibaba)\b/, k); }
+});
+
+test("the long pages have both languages with the same numbers and links", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const part = (id) => html.match(new RegExp(`<template id="${id}">([\\s\\S]*?)</template>`))[1];
+  for (const id of ["guide", "about", "sss"]) {
+    const facts = (x) => [...x.replace(/<[^>]+>/g, " ").matchAll(/\d[\d,.]*\d|\d/g)].map((m) => m[0]).sort();
+    const links = (x) => [...x.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(facts(part(id + "-tl")), facts(part(id + "-en")), id);
+    assert.deepEqual(links(part(id + "-tl")), links(part(id + "-en")), id);
+  }
 });

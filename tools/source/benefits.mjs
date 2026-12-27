@@ -39,7 +39,7 @@ export default [
     what: ["Ibinabawas sa bill ang fixed na halaga (case rate) para sa kuwarto, gamot, laboratory at bayad sa doktor", "Wala nang 45-day na limit bawat taon", "Puwedeng magamit ulit kahit parehong sakit ang dahilan ng pag-admit"],
     how: ["Sabihin sa ospital na gagamitin mo ang PhilHealth. Ibigay ang PIN at valid ID.", "Pirmahan ang mga claim form.", "Tingnan sa final bill kung nabawas ang tamang halaga."],
     note: "Mas mababa ang halaga sa maliliit na ospital (infirmary).", go: ["hosp"], src: ["2024/PC2024-0037", "2025/PC2025-0007", "2025/PC2025-0015"] },
-  { id: "tapat", starts: "2027-01-01", name: "Dagdag na 20% (TAPAT)", sum: "20% dagdag sa unang case rate kapag na-admit, simula Enero 1, 2027",
+  { id: "tapat", starts: "2027-01-01", name: "Dagdag na 20% (TAPAT)", sum: "20% dagdag sa pangunahing halaga (first case rate) kapag na-admit, simula Enero 1, 2027",
     what: ["Para sa mga nagbabayad ng contribution at kanilang dependents", "Kailangan ng hindi bababa sa 15 buwang hulog sa huling 18 buwan bago ma-admit"], how: ["Walang hiwalay na application. Titingnan ito ng ospital sa record mo."],
     note: "Kung kulang ang hulog, makukuha mo pa rin ang karaniwang benepisyo.", go: ["hosp"], src: ["2026/PC2026_0023"] },
   { id: "er", name: "Emergency room", sum: "Sagot ang mga serbisyong nasa listahan, kahit hindi ka ma-admit",
@@ -75,6 +75,6 @@ export default [
     what: ["Occupational therapy: ₱2,300 bawat session", "Speech therapy: ₱2,500 bawat session", "Wheelchair: ₱7,500 hanggang ₱25,000, at motorized: ₱40,000", "Walker (₱2,000), saklay (₱1,500 hanggang ₱2,500) at baston (₱1,000 hanggang ₱2,000)"], how: ["Magpasuri sa rehabilitation doctor sa ospital na nasa listahan."], note: "Para sa 18 taong gulang pataas.", go: ["rehab"], src: ["2025/PC2025-0003"] },
   { id: "bata-disability", name: "Batang may kapansanan", sum: "₱5,000 bawat set ng 10 therapy session, hanggang 9 na set",
     what: ["Assessment at therapy para sa autism at pagkaantala ng development", "Hearing aid at speech therapy: ₱22,100 hanggang ₱67,100", "Gamit para sa malabo ang paningin: ₱780 hanggang ₱31,920", "Prosthesis, brace at wheelchair"], how: ["Pumunta sa ospital na may kontrata para sa kapansanan ng bata.", "Humiling ng pre-authorization."], note: "Para sa 0 hanggang 17 taong gulang.", go: ["z"], src: [PAGE, "2026/PC-2026-0014"] },
-  { id: "rhd", name: "Iwas-komplikasyon sa rayuma sa puso", sum: "₱6,000 bawat tranche, dalawang tranche", what: ["Regular na antibiotic (iniksiyon o iniinom) at check-up para hindi lumala ang rheumatic heart disease"], how: ["Pumunta sa clinic o ospital na nasa listahan."], go: ["rhd"], src: [PAGE] },
+  { id: "rhd", name: "Iwas-komplikasyon sa rayuma sa puso", sum: "₱6,000 bawat bayad, dalawang bayad", what: ["Regular na antibiotic (iniksiyon o iniinom) at check-up para hindi lumala ang rheumatic heart disease"], how: ["Pumunta sa clinic o ospital na nasa listahan."], go: ["rhd"], src: [PAGE] },
   { id: "detox", name: "Detoxification", sum: "₱10,000", what: ["Medical detox para sa drug dependence"], how: ["Pumunta sa accredited na drug treatment center o ospital."], go: ["drugrehab", "hosp"], src: ["2024/PC2024-0037"], codes: [["MDP01", 10000]] },
 ];

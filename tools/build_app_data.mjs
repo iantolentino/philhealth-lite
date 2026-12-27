@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import conditions, { zPackage } from "./source/conditions.mjs";
 import benefits from "./source/benefits.mjs";
+import * as en from "./source/english.mjs";
 
 const read = (name) => fs.readFileSync(new URL(name, import.meta.url), "utf8");
 const lines = (name) => read(name).split(/\r?\n/).filter((l) => l && !l.startsWith("#"));
@@ -44,6 +45,18 @@ need(medicines.length === 135 && medicines.every((m) => m.use), "Expected 135 me
 need(medicines.filter((m) => m.yakap).length === 21, "Expected 21 YAKAP medicines");
 
 // ---- Illnesses: look every amount up in the official list
+// ---- English: complete, really English, and with the same numbers as the Tagalog
+const TAGALOG = /\b(ng|sa|ang|mga|dahil|kung|hindi|bawat|hanggang|walang|wala|para|iyong|puwede|gamutan|pagtanggal|operasyon|matanda)\b/i;
+const numbers = (text) => (text.replace(/isang beses|once|isang binti|one leg/g, "").match(/\d[\d,.]*\d|\d/g) || []).sort().join(" ");
+const english = (where, tagalog, text) => {
+  need(typeof text === "string" && text, `${where}: no English for "${tagalog}"`);
+  need(!TAGALOG.test(text || ""), `${where}: still Tagalog: "${text}"`);
+  need(numbers(tagalog) === numbers(text || ""), `${where}: numbers differ: "${tagalog}" / "${text}"`);
+  return text;
+};
+const label = (where, tagalog) => english(where, tagalog, en.labels[tagalog] ?? tagalog.replace(/^Na-admit dahil sa /, "Admitted for "));
+for (const m of medicines) m.en = { group: english(m.name, m.group, en.medGroups[m.group]), use: english(m.name, m.use, en.uses[m.use] ?? m.use) };
+
 const lists = new Set(fs.readdirSync(new URL("../data/providers/", import.meta.url)).map((f) => f.replace(".js", "")));
 const benefitIds = new Set(benefits.map((b) => b.id));
 const find = (key) => {
@@ -77,7 +90,8 @@ const outConditions = conditions.map((c) => {
     src.add(/^http|\.pdf$/.test(from) ? link(from.replace(/\.pdf$/, "")) : link("2024/PC2024-0037"));
     return [label, amount, small, code, official];
   });
-  return { id: c.id, name: c.name, cat: c.cat, aka: c.aka, rows, med: c.med, med2: c.med2 || [], ben: c.ben, go: c.go, z: zPackage[c.id] || "", note: c.note || "", src: [...src] };
+  return { id: c.id, name: c.name, cat: c.cat, aka: c.aka, rows, med: c.med, med2: c.med2 || [], ben: c.ben, go: c.go, z: zPackage[c.id] || "", note: c.note || "", src: [...src],
+    en: { name: english(c.id, c.name, en.names[c.id]), cat: english(c.id, c.cat, en.categories[c.cat]), note: c.note ? english(c.id, c.note, en.notes[c.id]) : "", rows: rows.map((r) => label(c.id, r[0])) } };
 });
 const outBenefits = benefits.map((b) => {
   checkRefs(b);
@@ -86,7 +100,13 @@ const outBenefits = benefits.map((b) => {
     need(hits.length === 1 && hits[0][2] === amount, `${b.id}: ${code} should be ${hits[0]?.[2]}, text says ${amount}`);
   }
   const { codes, ...rest } = b;
-  return { ...rest, src: b.src.map(link) };
+  const e = en.benefits[b.id] || {};
+  for (const key of ["name", "sum", "note"]) if (b[key]) english(b.id, b[key], e[key]);
+  for (const key of ["what", "how"]) {
+    need(e[key]?.length === b[key].length, `${b.id}: "${key}" has a different number of lines in English`);
+    b[key].forEach((line, i) => english(b.id, line, e[key]?.[i]));
+  }
+  return { ...rest, src: b.src.map(link), en: e };
 });
 for (const list of [outConditions, outBenefits]) need(new Set(list.map((x) => x.id)).size === list.length, "Two items share an id");
 

@@ -2,10 +2,11 @@
 <html lang="fil">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Hanapin ang sakit, operasyon o gamot. Alamin kung sagot ng PhilHealth, magkano, at saan pupunta. Hindi opisyal na website ng PhilHealth.">
+<meta name="theme-color" content="#166b46">
 <title>PhilHealth Lite: hanapin ang sakit, benepisyo at gamot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,50 +15,63 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23166B46'/><path d='M50 24v52M24 50h52' stroke='white' stroke-width='16'/></svg>">
 </head>
 <body>
-<button type="button" class="skip" id="skip">Pumunta sa laman</button>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.200C20 15 12 20 12 20z"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/></symbol>
+  <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M5 21V4h14v17M3 21h18M12 7v6M9 10h6M10 21v-4h4v4"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.5 3.5 4.500v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.500zM12 6.500v14"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-11.500a7 7 0 0 0-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.800L16 9.5"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6.5 7 6.5 11.500a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+</svg>
+<button type="button" class="skip" id="skip" data-t="skip">Pumunta sa laman</button>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#/">PhilHealth Lite</a>
-    <nav aria-label="Pangunahing menu">
-      <a href="#/">Hanapin</a>
-      <a href="#/walang-sakit">Walang sakit</a>
-      <a href="#/gamot">Gamot</a>
-      <a href="#/ospital">Ospital</a>
-      <a href="#/gabay">Gabay</a>
+    <nav data-label="menu" aria-label="Pangunahing menu">
+      <a href="#/" data-tab=""><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span data-t="navSearch">Hanapin</span></a>
+      <a href="#/walang-sakit" data-tab="benepisyo"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span data-t="navBenefits">Benepisyo</span></a>
+      <a href="#/gamot" data-tab="gamot"><svg class="icon" aria-hidden="true"><use href="#i-pill"></use></svg><span data-t="navMeds">Gamot</span></a>
+      <a href="#/ospital" data-tab="ospital"><svg class="icon" aria-hidden="true"><use href="#i-hospital"></use></svg><span data-t="navPlaces">Ospital</span></a>
+      <a href="#/gabay" data-tab="gabay"><svg class="icon" aria-hidden="true"><use href="#i-guide"></use></svg><span data-t="navGuide">Gabay</span></a>
     </nav>
+    <div class="switch lang" role="group" data-label="language" aria-label="Wika">
+      <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+      <button type="button" data-lang="tl" lang="fil" aria-pressed="true">Tagalog</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap" id="view">
-  <p class="state" id="starting">Binubuksan…</p>
-  <noscript><p class="state">Kailangan ng JavaScript para gumana ang paghahanap. Puwede ka ring pumunta sa <a href="https://www.philhealth.gov.ph/">philhealth.gov.ph</a> o tumawag sa (02) 8662-2588.</p></noscript>
+  <p class="state">Binubuksan…</p>
+  <noscript><p class="state">Kailangan ng JavaScript para gumana ang paghahanap. Puwede ka ring pumunta sa <a href="https://www.philhealth.gov.ph/">philhealth.gov.ph</a> o tumawag sa (02) 8662-2588.</p><p lang="en">Search needs JavaScript. You can also visit philhealth.gov.ph or call (02) 8662-2588.</p></noscript>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><strong>Hindi ito opisyal na website ng PhilHealth.</strong> Galing ang datos sa mga dokumento ng PhilHealth, at sinuri noong Disyembre 27, 2026. Puwede pa itong magbago, kaya kumpirmahin muna sa ospital o sa PhilHealth.</p>
-    <p>PhilHealth, 24 oras: <a href="tel:+63286622588">(02) 8662-2588</a></p>
-    <ul>
-      <li><a href="#/listahan">Buong opisyal na listahan</a></li>
-      <li><a href="#/pinagmulan">Saan galing ang datos</a></li>
-      <li><a href="sss-pagibig.html">SSS at Pag-IBIG</a></li>
-    </ul>
+    <p><strong data-t="footNot">Hindi ito opisyal na website ng PhilHealth.</strong> <span data-t="footData"></span></p>
+    <p><span data-t="footCall">PhilHealth, 24 oras:</span> <a href="tel:+63286622588">(02) 8662-2588</a></p>
   </div>
 </footer>
 
-<template id="guide">
+<template id="guide-tl">
   <h1 tabindex="-1">Gabay sa PhilHealth</h1>
   <p class="lead">Pindutin ang tanong para makita ang sagot.</p>
 
-  <details class="group" id="g-sino"><summary>Miyembro na ba ako?</summary><div class="answer">
+  <details class="fold" id="g-sino"><summary>Miyembro na ba ako?</summary><div class="answer">
     <p>Oo. Sa batas (RA 11223), bawat Pilipino ay miyembro at puwedeng gumamit ng benepisyo agad, kahit may kulang sa hulog. Kailangan mo pa ring magparehistro para may PhilHealth number (PIN) ka.</p>
-    <h3>Nagbabayad ng hulog</h3>
+    <h2>Nagbabayad ng hulog</h2>
     <ul class="plain">
       <li>Empleyado, kasama ang gobyerno at kasambahay</li>
       <li>Self-employed, freelancer, OFW, at mga Pilipinong nakatira sa ibang bansa</li>
       <li>Senior citizen na may trabaho o kita</li>
     </ul>
-    <h3>Hindi nagbabayad ng hulog</h3>
+    <h2>Hindi nagbabayad ng hulog</h2>
     <ul class="plain">
       <li>Indigent at 4Ps</li>
       <li>Senior citizen na walang trabaho o kita</li>
@@ -65,14 +79,14 @@
     </ul>
   </div></details>
 
-  <details class="group" id="g-rehistro"><summary>Paano magparehistro?</summary><div class="answer">
+  <details class="fold" id="g-rehistro"><summary>Paano magparehistro?</summary><div class="answer">
     <p>Libre ito. Punan ang <a href="https://www.philhealth.gov.ph/downloads/membership/pmrf_012020.pdf" target="_blank" rel="noopener noreferrer">Member Registration Form (PMRF)</a>, 2 kopya.</p>
-    <h3>Empleyado</h3><p>Ibigay ang form sa HR. Sila ang magpapasa sa PhilHealth.</p>
-    <h3>Self-employed, freelancer o walang trabaho</h3><p>Dalhin ang form sa PhilHealth office o PhilHealth Express, o magparehistro sa <a href="https://memberinquiry.philhealth.gov.ph/member/" target="_blank" rel="noopener noreferrer">Member Portal</a>.</p>
-    <h3>Senior citizen</h3><p>Isang kopya ng form lang. Ipasa ito sa OSCA ng munisipyo o sa PhilHealth office, kasama ang 1x1 na litrato at senior citizen ID o ibang government ID.</p>
+    <h2>Empleyado</h2><p>Ibigay ang form sa HR. Sila ang magpapasa sa PhilHealth.</p>
+    <h2>Self-employed, freelancer o walang trabaho</h2><p>Dalhin ang form sa PhilHealth office o PhilHealth Express, o magparehistro sa <a href="https://memberinquiry.philhealth.gov.ph/member/" target="_blank" rel="noopener noreferrer">Member Portal</a>.</p>
+    <h2>Senior citizen</h2><p>Isang kopya ng form lang. Ipasa ito sa OSCA ng munisipyo o sa PhilHealth office, kasama ang 1x1 na litrato at senior citizen ID o ibang government ID.</p>
   </div></details>
 
-  <details class="group" id="g-hulog"><summary>Magkano ang hulog ko?</summary><div class="answer">
+  <details class="fold" id="g-hulog"><summary>Magkano ang hulog ko?</summary><div class="answer">
     <p>5% ng buwanang kita. Pinakamababa ang ₱500 at pinakamataas ang ₱5,000 bawat buwan. Hati ang empleyado at employer.</p>
     <div class="filters">
       <div><label for="ctype">Ako ay</label><select id="ctype"><option value="employed">Empleyado</option><option value="self">Self-employed, freelancer o OFW</option><option value="kasambahay">Kasambahay</option></select></div>
@@ -80,10 +94,10 @@
     </div>
     <div class="result" id="cout" aria-live="polite"></div>
     <p class="sub">Para sa kasambahay na mas mababa sa ₱5,000 ang sahod, ang amo ang nagbabayad ng lahat (RA 10361). Tantiya lang ito. Tingnan ang eksaktong halaga sa payslip o Member Portal.</p>
-    <h3>Pareho lang ang benepisyo</h3><p>Hindi lumalaki ang benepisyo kapag mas mataas ang hulog. <a href="#/benepisyo/tapat">May dagdag na 20%</a> para sa regular na naghuhulog, simula Enero 1, 2027.</p>
+    <h2>Pareho lang ang benepisyo</h2><p>Hindi lumalaki ang benepisyo kapag mas mataas ang hulog. <a href="#/benepisyo/tapat">May dagdag na 20%</a> para sa regular na naghuhulog, simula Enero 1, 2027.</p>
   </div></details>
 
-  <details class="group"><summary>Saan magbabayad ang self-employed?</summary><div class="answer">
+  <details class="fold"><summary>Saan magbabayad ang self-employed?</summary><div class="answer">
     <ol class="steps">
       <li>Kunin ang Statement of Premium Account (SPA) sa <a href="https://spagen.philhealth.gov.ph" target="_blank" rel="noopener noreferrer">spagen.philhealth.gov.ph</a>, sa Member Portal, o sa PhilHealth office. Kailangan ito mula Abril 1, 2026.</li>
       <li>Magbayad sa Member Portal gamit ang card, GCash o Maya, o sa <a href="https://www.philhealth.gov.ph/partners/collecting/" target="_blank" rel="noopener noreferrer">accredited na bayad center o bangko</a>.</li>
@@ -91,7 +105,7 @@
     </ol>
   </div></details>
 
-  <details class="group" id="g-kulang"><summary>May kulang akong hulog. Puwede ko pa bang gamitin?</summary><div class="answer">
+  <details class="fold" id="g-kulang"><summary>May kulang akong hulog. Puwede ko pa bang gamitin?</summary><div class="answer">
     <p>Oo. Hindi na kailangan ng tiyak na dami ng hulog bago magamit ang PhilHealth. Pero utang pa rin ang mga buwang hindi nabayaran.</p>
     <p>Kung self-paying ka, puwedeng mabura ang interest sa utang mula Nobyembre 2019 hanggang Disyembre 2025. Hindi mabubura ang mismong hulog, pero puwede itong hulugan nang walang interest. Kailangan mong:</p>
     <ul class="plain">
@@ -102,7 +116,7 @@
     <p>Mag-apply sa PhilHealth office hanggang Disyembre 31, 2027. <a href="https://www.philhealth.gov.ph/circulars/2026/PC2026-0010.pdf" target="_blank" rel="noopener noreferrer">Circular 2026-0010</a></p>
   </div></details>
 
-  <details class="group" id="g-dependent"><summary>Sino ang puwede kong isama bilang dependent?</summary><div class="answer">
+  <details class="fold" id="g-dependent"><summary>Sino ang puwede kong isama bilang dependent?</summary><div class="answer">
     <p>Walang dagdag na bayad. Dapat nakalista sila sa Member Data Record (MDR) mo.</p>
     <ul class="plain">
       <li>Asawa na hindi miyembro ng PhilHealth</li>
@@ -114,9 +128,9 @@
     </ul>
   </div></details>
 
-  <details class="group" id="g-claim"><summary>Paano gamitin sa ospital?</summary><div class="answer">
+  <details class="fold" id="g-claim"><summary>Paano gamitin sa ospital?</summary><div class="answer">
     <ol class="steps">
-      <li>Itanong kung accredited ng PhilHealth ang ospital. <a href="#/ospital">Hanapin dito</a>.</li>
+      <li>Itanong kung accredited ng PhilHealth ang ospital. <a href="#/ospital?t=hosp">Hanapin dito</a>.</li>
       <li>Ibigay ang PhilHealth number at valid ID. Kung dependent ang pasyente, ibigay ang number ng miyembro.</li>
       <li>Pirmahan ang mga form na ibibigay ng ospital.</li>
       <li>Bago magbayad, tingnan sa bill kung nabawas ang PhilHealth. <a href="#/">Hanapin ang sakit</a> para malaman ang halaga.</li>
@@ -124,7 +138,7 @@
     <p>Kung hindi nabawas sa bill, mag-file sa PhilHealth office sa loob ng 60 araw mula paglabas ng ospital, o 180 araw kung sa ibang bansa na-ospital.</p>
   </div></details>
 
-  <details class="group" id="g-tawag"><summary>Saan magtatanong o magrereklamo?</summary><div class="answer">
+  <details class="fold" id="g-tawag"><summary>Saan magtatanong o magrereklamo?</summary><div class="answer">
     <ul class="plain">
       <li>Hotline, 24 oras: <a href="tel:+63286622588">(02) 8662-2588</a></li>
       <li>Smart: <a href="tel:+639988572957">0998-857-2957</a>, <a href="tel:+639688654670">0968-865-4670</a></li>
@@ -134,9 +148,110 @@
       <li><a href="https://memberinquiry.philhealth.gov.ph/member/" target="_blank" rel="noopener noreferrer">Member Portal</a>: record, hulog at YAKAP clinic</li>
     </ul>
   </div></details>
+  <ul class="tiles">
+    <li><a class="tile" href="#/listahan"><span><strong>Buong opisyal na listahan</strong><span class="sub">9,210 halaga, puwedeng i-download</span></span></a></li>
+    <li><a class="tile" href="#/pinagmulan"><span><strong>Saan galing ang datos</strong><span class="sub">Mga dokumento, pagsusuri at privacy</span></span></a></li>
+    <li><a class="tile" href="#/sss-pagibig"><span><strong>SSS at Pag-IBIG</strong><span class="sub">Benepisyo at pagpaparehistro</span></span></a></li>
+  </ul>
 </template>
 
-<template id="about">
+<template id="guide-en">
+  <h1 tabindex="-1">PhilHealth guide</h1>
+  <p class="lead">Tap a question to see the answer.</p>
+
+  <details class="fold" id="g-sino"><summary>Am I already a member?</summary><div class="answer">
+    <p>Yes. By law (RA 11223), every Filipino is a member and can use the benefits right away, even with missed contributions. You still need to register to have a PhilHealth number (PIN).</p>
+    <h2>Pays contributions</h2>
+    <ul class="plain">
+      <li>Employees, including government workers and kasambahay (household workers)</li>
+      <li>Self-employed people, freelancers, OFWs, and Filipinos living abroad</li>
+      <li>Senior citizens with a job or income</li>
+    </ul>
+    <h2>Does not pay contributions</h2>
+    <ul class="plain">
+      <li>Indigents and 4Ps members</li>
+      <li>Senior citizens without a job or income</li>
+      <li>Lifetime members: 60 years old and up with 120 months of contributions</li>
+    </ul>
+  </div></details>
+
+  <details class="fold" id="g-rehistro"><summary>How do I register?</summary><div class="answer">
+    <p>It is free. Fill out the <a href="https://www.philhealth.gov.ph/downloads/membership/pmrf_012020.pdf" target="_blank" rel="noopener noreferrer">Member Registration Form (PMRF)</a>, 2 copies.</p>
+    <h2>Employees</h2><p>Give the form to your HR. They will submit it to PhilHealth.</p>
+    <h2>Self-employed, freelancer or no job</h2><p>Bring the form to a PhilHealth office or PhilHealth Express, or register on the <a href="https://memberinquiry.philhealth.gov.ph/member/" target="_blank" rel="noopener noreferrer">Member Portal</a>.</p>
+    <h2>Senior citizens</h2><p>One copy of the form is enough. Submit it to the OSCA at your city or town hall or to a PhilHealth office, with a 1x1 photo and your senior citizen ID or another government ID.</p>
+  </div></details>
+
+  <details class="fold" id="g-hulog"><summary>How much is my contribution?</summary><div class="answer">
+    <p>5% of your monthly income. The lowest is ₱500 and the highest is ₱5,000 a month. Employees and employers split it in half.</p>
+    <div class="filters">
+      <div><label for="ctype">I am</label><select id="ctype"><option value="employed">An employee</option><option value="self">Self-employed, a freelancer or an OFW</option><option value="kasambahay">A kasambahay (household worker)</option></select></div>
+      <div><label for="cincome">Monthly income (₱)</label><input id="cincome" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 25000"></div>
+    </div>
+    <div class="result" id="cout" aria-live="polite"></div>
+    <p class="sub">For kasambahay who earn less than ₱5,000, the employer pays everything (RA 10361). This is only an estimate. Check the exact amount on your payslip or the Member Portal.</p>
+    <h2>The benefits are the same</h2><p>Paying more does not give you bigger benefits. <a href="#/benepisyo/tapat">There is an extra 20%</a> for people who pay regularly, from January 1, 2027.</p>
+  </div></details>
+
+  <details class="fold"><summary>Where do self-employed people pay?</summary><div class="answer">
+    <ol class="steps">
+      <li>Get a Statement of Premium Account (SPA) at <a href="https://spagen.philhealth.gov.ph" target="_blank" rel="noopener noreferrer">spagen.philhealth.gov.ph</a>, on the Member Portal, or at a PhilHealth office. This is required since April 1, 2026.</li>
+      <li>Pay on the Member Portal by card, GCash or Maya, or at an <a href="https://www.philhealth.gov.ph/partners/collecting/" target="_blank" rel="noopener noreferrer">accredited payment center or bank</a>.</li>
+      <li>Keep the receipt and check on the Member Portal that the payment was posted.</li>
+    </ol>
+  </div></details>
+
+  <details class="fold" id="g-kulang"><summary>I missed some contributions. Can I still use it?</summary><div class="answer">
+    <p>Yes. You no longer need a certain number of contributions before you can use PhilHealth. But you still owe the months you did not pay.</p>
+    <p>If you are self-paying, the interest on your debt from November 2019 to December 2025 can be removed. The contributions themselves are not removed, but you can pay them in installments without interest. You need to:</p>
+    <ul class="plain">
+      <li>pay your contributions for 2026 and the months after</li>
+      <li>choose a YAKAP clinic, also for your dependents</li>
+      <li>update your PhilHealth record</li>
+    </ul>
+    <p>Apply at a PhilHealth office until December 31, 2027. <a href="https://www.philhealth.gov.ph/circulars/2026/PC2026-0010.pdf" target="_blank" rel="noopener noreferrer">Circular 2026-0010</a></p>
+  </div></details>
+
+  <details class="fold" id="g-dependent"><summary>Who can I add as a dependent?</summary><div class="answer">
+    <p>There is no extra payment. They must be listed in your Member Data Record (MDR).</p>
+    <ul class="plain">
+      <li>A husband or wife who is not a PhilHealth member</li>
+      <li>Children under 21 years old, unmarried and without a job</li>
+      <li>Children 21 and up with a disability who depend on you</li>
+      <li>Foster children</li>
+      <li>Parents 60 and up who are not members and have low income</li>
+      <li>Parents with a permanent disability</li>
+    </ul>
+  </div></details>
+
+  <details class="fold" id="g-claim"><summary>How do I use it in a hospital?</summary><div class="answer">
+    <ol class="steps">
+      <li>Ask if the hospital is accredited by PhilHealth. <a href="#/ospital?t=hosp">Search here</a>.</li>
+      <li>Give your PhilHealth number and a valid ID. If the patient is a dependent, give the member's number.</li>
+      <li>Sign the forms the hospital gives you.</li>
+      <li>Before you pay, check that PhilHealth was taken off the bill. <a href="#/">Search the illness</a> to see the amount.</li>
+    </ol>
+    <p>If it was not taken off the bill, file at a PhilHealth office within 60 days after leaving the hospital, or 180 days if you were hospitalized abroad.</p>
+  </div></details>
+
+  <details class="fold" id="g-tawag"><summary>Where do I ask or complain?</summary><div class="answer">
+    <ul class="plain">
+      <li>Hotline, 24 hours: <a href="tel:+63286622588">(02) 8662-2588</a></li>
+      <li>Smart: <a href="tel:+639988572957">0998-857-2957</a>, <a href="tel:+639688654670">0968-865-4670</a></li>
+      <li>Globe: <a href="tel:+639171275987">0917-127-5987</a>, <a href="tel:+639171109812">0917-110-9812</a></li>
+      <li>Email: <a href="mailto:actioncenter@philhealth.gov.ph">actioncenter@philhealth.gov.ph</a></li>
+      <li>About YAKAP: <a href="mailto:yakaptugon@philhealth.gov.ph">yakaptugon@philhealth.gov.ph</a></li>
+      <li><a href="https://memberinquiry.philhealth.gov.ph/member/" target="_blank" rel="noopener noreferrer">Member Portal</a>: records, contributions and YAKAP clinic</li>
+    </ul>
+  </div></details>
+  <ul class="tiles">
+    <li><a class="tile" href="#/listahan"><span><strong>Full official list</strong><span class="sub">9,210 amounts, can be downloaded</span></span></a></li>
+    <li><a class="tile" href="#/pinagmulan"><span><strong>Where the data comes from</strong><span class="sub">Documents, checks and privacy</span></span></a></li>
+    <li><a class="tile" href="#/sss-pagibig"><span><strong>SSS and Pag-IBIG</strong><span class="sub">Benefits and registration</span></span></a></li>
+  </ul>
+</template>
+
+<template id="about-tl">
   <h1 tabindex="-1">Saan galing ang datos</h1>
   <p class="lead">Lahat ng halaga at listahan dito ay kinuha sa philhealth.gov.ph. Hindi konektado ang app na ito sa PhilHealth o sa gobyerno.</p>
   <section><h2>Ano ang kinuha</h2>
@@ -153,14 +268,181 @@
     </ul></section>
   <section><h2>Ano ang hindi galing sa PhilHealth</h2>
     <ul class="plain">
-      <li>Ang mga paliwanag sa Filipino, ang pagpili kung aling code ang ipapakita sa bawat sakit, at ang maikling gamit ng bawat gamot</li>
+      <li>Ang mga paliwanag sa Tagalog at English, ang pagpili kung aling code ang ipapakita sa bawat sakit, at ang maikling gamit ng bawat gamot</li>
       <li>Ang mga brand name na ginagamit lang sa paghahanap</li>
-      <li>Ang mga gamot na may tatak na “ginagamit din dito”. Doktor ang dapat magpasya.</li>
+      <li>Ang mga gamot na nasa ilalim ng “Ginagamit din dito”. Doktor ang dapat magpasya.</li>
     </ul></section>
-  <section><h2>Privacy</h2><p>Walang account at walang database ang app. Sa browser mo lang ginagawa ang paghahanap. Google ang nagbibigay ng font, kaya nakikita nila ang IP address mo. Kapag pinindot mo ang “Mapa”, sa Google Maps ka pupunta.</p></section>
+  <section><h2>Privacy</h2><p>Walang account at walang database ang app. Sa browser mo lang ginagawa ang paghahanap. Ang napiling wika at huling lugar na hinanap ay naka-save lang sa device mo. Google ang nagbibigay ng font, kaya nakikita nila ang IP address mo. Kapag pinindot mo ang “Mapa”, sa Google Maps ka pupunta.</p></section>
+</template>
+
+<template id="about-en">
+  <h1 tabindex="-1">Where the data comes from</h1>
+  <p class="lead">All amounts and lists here were taken from philhealth.gov.ph. This app is not connected to PhilHealth or the government.</p>
+  <section><h2>What was taken</h2>
+    <ul class="plain">
+      <li>9,210 amounts for illnesses, operations and packages, from <a href="https://www.philhealth.gov.ph/circulars/2024/PC2024-0037.pdf" target="_blank" rel="noopener noreferrer">Circular 2024-0037</a> and newer circulars. Most are in effect since January 1, 2025.</li>
+      <li>135 medicines in 396 forms, from <a href="https://www.philhealth.gov.ph/circulars/2026/PC2026-0022.pdf" target="_blank" rel="noopener noreferrer">Circular 2026-0022</a>. This list starts on January 1, 2027.</li>
+      <li>22,986 entries in 21 <a href="https://www.philhealth.gov.ph/partners/providers/facilities/accredited/" target="_blank" rel="noopener noreferrer">lists of hospitals, clinics and pharmacies</a>. One hospital can be in more than one list. The YAKAP and GAMOT lists are dated November 30, 2026, the contracted lists October 31, and the others September 30.</li>
+    </ul></section>
+  <section><h2>How it was checked</h2>
+    <ul class="plain">
+      <li>8,898 amounts were compared with PhilHealth's case rates search. None were different.</li>
+      <li>The medicine price list is a scan, so it was typed by hand and read again.</li>
+      <li>Every hospital and clinic list was counted to make sure nothing was lost.</li>
+    </ul></section>
+  <section><h2>What does not come from PhilHealth</h2>
+    <ul class="plain">
+      <li>The explanations in Tagalog and English, the choice of codes shown for each illness, and the short use of each medicine</li>
+      <li>Brand names, used only for searching</li>
+      <li>Medicines marked “Also used for this”. A doctor should decide.</li>
+    </ul></section>
+  <section><h2>Privacy</h2><p>The app has no accounts and no database. Searching happens only in your browser. Your chosen language and the last place you searched are saved only on your device. Google provides the font, so it can see your IP address. If you tap “Map”, you go to Google Maps.</p></section>
+</template>
+
+<template id="sss-tl">
+  <h1 tabindex="-1">SSS at Pag-IBIG</h1>
+  <p class="lead">Dalawa pang programa ng gobyerno para sa mga manggagawa. Pindutin ang kailangan mo.</p>
+  <section><h2>SSS (Social Security System)</h2>
+    <p>Perang tulong kapag hindi ka makapagtrabaho, at pensyon sa pagtanda.</p>
+    <details class="fold"><summary>May sakit at hindi makapagtrabaho</summary><div class="answer"><ul class="plain">
+      <li>Bayad sa bawat araw: 90% ng average mong arawang sahod na nakatala sa SSS, hanggang 120 araw sa isang taon.</li>
+      <li>Kailangan: hindi nakapagtrabaho nang 4 na araw o higit pa, at may hulog na 3 buwan o higit pa sa loob ng 12 buwan bago ang semester ng pagkakasakit.</li>
+      <li>Sabihan ang employer sa loob ng 5 araw. Kung walang employer, sa SSS mismo.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Nanganak o nakunan</summary><div class="answer"><ul class="plain">
+      <li>105 araw na bayad sa panganganak, 120 araw kung solo parent, at 60 araw kung nakunan.</li>
+      <li>Kailangan: may hulog na 3 buwan o higit pa sa loob ng 12 buwan bago ang semester ng panganganak, at naabisuhan ang employer o SSS na buntis ka.</li>
+      <li>Employer ang unang magbabayad kung empleyado ka. SSS ang direktang magbabayad kung self-employed, voluntary, OFW o walang trabaho.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Nawalan ng trabaho</summary><div class="answer"><ul class="plain">
+      <li>50% ng average mong buwanang sahod na nakatala sa SSS, hanggang 2 buwan.</li>
+      <li>Para lang sa nawalan ng trabaho nang hindi kagustuhan, gaya ng nagsarang kumpanya o nagbawas ng tao.</li>
+      <li>Kailangan: hindi lampas 60 taong gulang, may 36 na buwang hulog, at 12 sa mga iyon ay nasa huling 18 buwan. Isang beses lang sa loob ng 3 taon.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Nagkaroon ng kapansanan</summary><div class="answer"><ul class="plain">
+      <li>Buwanang pensyon kung may 36 na buwang hulog o higit pa. Kung mas kaunti, isang bagsakan.</li>
+      <li>Para sa permanenteng kapansanan, buo man o bahagi lang.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Magreretiro</summary><div class="answer"><ul class="plain">
+      <li>Pensyon habambuhay kung may 120 buwang hulog o higit pa. Kung kulang, ibabalik ang hulog mo kasama ang kita nito, o puwede mong ituloy ang paghulog.</li>
+      <li>Edad 60 kung wala nang trabaho, o 65 kahit nagtatrabaho pa.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Namatay ang miyembro</summary><div class="answer"><ul class="plain">
+      <li>Buwanang pensyon para sa asawa at mga anak na umaasa sa miyembro kung may 36 na buwang hulog siya o higit pa. Kung mas kaunti, isang bagsakan.</li>
+      <li>Tulong sa libing para sa gumastos: ₱20,000 hanggang ₱60,000 kung may 36 na buwang hulog o higit pa, o ₱12,000 kung 1 hanggang 35.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Paano kumuha ng SS number</summary><div class="answer"><ol class="steps">
+      <li>Mag-apply sa <a href="https://www.sss.gov.ph/become-an-sss-member/" target="_blank" rel="noopener noreferrer">sss.gov.ph</a>. Libre ito at online.</li>
+      <li>Buksan ang link na ipadadala sa email sa loob ng 5 araw, at tapusin ang form.</li>
+      <li>Magsumite ng PSA birth certificate para maging permanente ang number. Hindi ka makakakuha ng benepisyo o loan kapag temporary pa ito.</li>
+      <li>Ibigay ang number sa employer mo. Kung self-employed, ikaw ang maghuhulog.</li>
+    </ol></div></details>
+    <p class="actions"><a class="button" href="https://member.sss.gov.ph/" target="_blank" rel="noopener noreferrer">Buksan ang My.SSS</a></p>
+  </section>
+  <section><h2>Pag-IBIG Fund</h2>
+    <p>Ipon na kumikita, pautang sa bahay, at pautang na cash.</p>
+    <details class="fold"><summary>Pautang sa bahay</summary><div class="answer"><ul class="plain">
+      <li>Hanggang ₱10 milyon mula 2026, at babayaran nang hanggang 30 taon. Depende sa kita mo at sa halaga ng bahay ang aprubadong halaga.</li>
+      <li>Para sa pagbili, pagpapatayo o pagpapaayos ng bahay.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Pautang na cash</summary><div class="answer"><ul class="plain">
+      <li>Multi-Purpose Loan: hanggang 90% ng naipon mo sa Pag-IBIG, para sa anumang pangangailangan.</li>
+      <li>Kailangan: may hulog na 12 buwan o higit pa.</li>
+      <li>May Calamity Loan din kapag nasa state of calamity ang lugar mo. Itanong sa Pag-IBIG ang halaga at huling araw ng pag-apply.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Ipon</summary><div class="answer"><ul class="plain">
+      <li>Regular na ipon: ang buwanang hulog mo. Kumita ito ng 6.62% noong 2025.</li>
+      <li>MP2: dagdag na ipon, ₱500 pataas, sa loob ng 5 taon. Kumita ito ng 7.12% noong 2025.</li>
+      <li>Nagbabago ang kita taon-taon.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Magkano ang hulog</summary><div class="answer"><ul class="plain">
+      <li>Empleyado: 2% ng sahod, hanggang ₱200 bawat buwan. Hanggang ₱200 din ang dagdag ng employer.</li>
+      <li>1% lang ang sa empleyado kung ₱1,500 o mas mababa ang sahod.</li>
+      <li>Self-employed o voluntary: itanong sa Pag-IBIG ang tamang halaga para sa iyo.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Paano magparehistro</summary><div class="answer"><ol class="steps">
+      <li>Buksan ang Virtual Pag-IBIG at piliin ang pagpaparehistro, o pumunta sa branch na may dalang valid ID.</li>
+      <li>Itago ang MID number mo. Ito ang permanenteng numero mo sa Pag-IBIG.</li>
+    </ol></div></details>
+    <p class="actions"><a class="button" href="https://www.pagibigfundservices.com/virtualpagibig/" target="_blank" rel="noopener noreferrer">Buksan ang Virtual Pag-IBIG</a></p>
+  </section>
+  <p class="note">Sinuri noong Disyembre 27, 2026. Galing sa SSS website at batas ang SSS. Hindi mabuksan ang karamihan ng Pag-IBIG website, kaya galing ang ibang detalye sa balita ng gobyerno. Kumpirmahin muna bago mag-apply.</p>
+  <p class="sub">Pinagmulan: <a href="https://www.sss.gov.ph/benefits/" target="_blank" rel="noopener noreferrer">SSS</a>, <a href="https://lawphil.net/statutes/repacts/ra2019/ra_11199_2019.html" target="_blank" rel="noopener noreferrer">RA 11199</a>, <a href="https://www.pagibigfund.gov.ph/documents/SLF065_MultiPurposeLoanApplicationForm.pdf" target="_blank" rel="noopener noreferrer">Pag-IBIG MPL form</a>, <a href="https://www.pagibigfund.gov.ph/documents/Circular%20No.%20460%20-%20Guidelines%20on%20the%20Pag-IBIG%20Fund's%20Implementation%20of%20Increase%20in%20the%20MFS%20Effective%20February%202024.pdf" target="_blank" rel="noopener noreferrer">Pag-IBIG Circular 460</a>, <a href="https://pia.gov.ph/news/pag-ibig-now-offers-p10m-housing-loan-cap/" target="_blank" rel="noopener noreferrer">PIA</a>, <a href="https://www.pna.gov.ph/articles/1270003" target="_blank" rel="noopener noreferrer">PNA</a></p>
+</template>
+
+<template id="sss-en">
+  <h1 tabindex="-1">SSS and Pag-IBIG</h1>
+  <p class="lead">Two more government programs for workers. Tap what you need.</p>
+  <section><h2>SSS (Social Security System)</h2>
+    <p>Cash help when you cannot work, and a pension when you are older.</p>
+    <details class="fold"><summary>Sick and cannot work</summary><div class="answer"><ul class="plain">
+      <li>Daily pay: 90% of your average daily salary on record with SSS, up to 120 days a year.</li>
+      <li>You need: 4 or more days unable to work, and 3 or more months of contributions in the 12 months before the semester you got sick.</li>
+      <li>Tell your employer within 5 days. If you have no employer, tell SSS.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Gave birth or had a miscarriage</summary><div class="answer"><ul class="plain">
+      <li>105 days of pay for childbirth, 120 days for solo parents, and 60 days for a miscarriage.</li>
+      <li>You need: 3 or more months of contributions in the 12 months before the semester you give birth, and to have told your employer or SSS that you are pregnant.</li>
+      <li>If you are an employee, your employer pays you first. SSS pays you directly if you are self-employed, voluntary, an OFW or out of work.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Lost your job</summary><div class="answer"><ul class="plain">
+      <li>50% of your average monthly salary on record with SSS, for up to 2 months.</li>
+      <li>Only if you did not choose to leave, such as when the company closed or cut jobs.</li>
+      <li>You need: to be 60 or younger, with 36 months of contributions, 12 of them in the last 18 months. Only once every 3 years.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Became disabled</summary><div class="answer"><ul class="plain">
+      <li>A monthly pension with 36 or more months of contributions. With fewer, a one-time payment.</li>
+      <li>For permanent disability, total or partial.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Retiring</summary><div class="answer"><ul class="plain">
+      <li>A lifetime pension with 120 or more months of contributions. With fewer, you get back your contributions plus what they earned, or you can keep paying.</li>
+      <li>Age 60 if you no longer work, or 65 even if you still work.</li>
+    </ul></div></details>
+    <details class="fold"><summary>A member died</summary><div class="answer"><ul class="plain">
+      <li>A monthly pension for the husband or wife and dependent children if the member had 36 or more months of contributions. With fewer, a one-time payment.</li>
+      <li>Funeral help for the person who paid: ₱20,000 to ₱60,000 with 36 or more months of contributions, or ₱12,000 with 1 to 35.</li>
+    </ul></div></details>
+    <details class="fold"><summary>How to get an SS number</summary><div class="answer"><ol class="steps">
+      <li>Apply at <a href="https://www.sss.gov.ph/become-an-sss-member/" target="_blank" rel="noopener noreferrer">sss.gov.ph</a>. It is free and online.</li>
+      <li>Open the link sent to your email within 5 days and finish the form.</li>
+      <li>Submit your PSA birth certificate to make the number permanent. You cannot get benefits or loans while it is temporary.</li>
+      <li>Give the number to your employer. If you are self-employed, you pay the contributions yourself.</li>
+    </ol></div></details>
+    <p class="actions"><a class="button" href="https://member.sss.gov.ph/" target="_blank" rel="noopener noreferrer">Open My.SSS</a></p>
+  </section>
+  <section><h2>Pag-IBIG Fund</h2>
+    <p>Savings that earn, home loans and cash loans.</p>
+    <details class="fold"><summary>Home loan</summary><div class="answer"><ul class="plain">
+      <li>Up to ₱10 million since 2026, paid over up to 30 years. The approved amount depends on your income and the value of the house.</li>
+      <li>For buying, building or repairing a house.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Cash loan</summary><div class="answer"><ul class="plain">
+      <li>Multi-Purpose Loan: up to 90% of your Pag-IBIG savings, for any need.</li>
+      <li>You need: 12 or more months of savings.</li>
+      <li>There is also a Calamity Loan when your area is under a state of calamity. Ask Pag-IBIG for the amount and the deadline.</li>
+    </ul></div></details>
+    <details class="fold"><summary>Savings</summary><div class="answer"><ul class="plain">
+      <li>Regular savings: your monthly contribution. It earned 6.62% in 2025.</li>
+      <li>MP2: extra savings, ₱500 and up, for 5 years. It earned 7.12% in 2025.</li>
+      <li>Earnings change every year.</li>
+    </ul></div></details>
+    <details class="fold"><summary>How much is the contribution</summary><div class="answer"><ul class="plain">
+      <li>Employees: 2% of your salary, up to ₱200 a month. Your employer adds up to ₱200 too.</li>
+      <li>Employees who earn ₱1,500 or less pay only 1%.</li>
+      <li>Self-employed or voluntary: ask Pag-IBIG for the right amount for you.</li>
+    </ul></div></details>
+    <details class="fold"><summary>How to register</summary><div class="answer"><ol class="steps">
+      <li>Open Virtual Pag-IBIG and choose registration, or go to a branch with a valid ID.</li>
+      <li>Keep your MID number. It is your permanent Pag-IBIG number.</li>
+    </ol></div></details>
+    <p class="actions"><a class="button" href="https://www.pagibigfundservices.com/virtualpagibig/" target="_blank" rel="noopener noreferrer">Open Virtual Pag-IBIG</a></p>
+  </section>
+  <p class="note">Checked on December 27, 2026. SSS details come from the SSS website and the law. Most of the Pag-IBIG website could not be opened, so some details come from government news. Confirm before you apply.</p>
+  <p class="sub">Sources: <a href="https://www.sss.gov.ph/benefits/" target="_blank" rel="noopener noreferrer">SSS</a>, <a href="https://lawphil.net/statutes/repacts/ra2019/ra_11199_2019.html" target="_blank" rel="noopener noreferrer">RA 11199</a>, <a href="https://www.pagibigfund.gov.ph/documents/SLF065_MultiPurposeLoanApplicationForm.pdf" target="_blank" rel="noopener noreferrer">Pag-IBIG MPL form</a>, <a href="https://www.pagibigfund.gov.ph/documents/Circular%20No.%20460%20-%20Guidelines%20on%20the%20Pag-IBIG%20Fund's%20Implementation%20of%20Increase%20in%20the%20MFS%20Effective%20February%202024.pdf" target="_blank" rel="noopener noreferrer">Pag-IBIG Circular 460</a>, <a href="https://pia.gov.ph/news/pag-ibig-now-offers-p10m-housing-loan-cap/" target="_blank" rel="noopener noreferrer">PIA</a>, <a href="https://www.pna.gov.ph/articles/1270003" target="_blank" rel="noopener noreferrer">PNA</a></p>
 </template>
 
 <script src="data/app.js"></script>
+<script src="js/text.js"></script>
 <script src="js/logic.js"></script>
 <script src="js/app.js"></script>
 </body>

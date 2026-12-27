@@ -53,9 +53,10 @@
     return all.length || list.length < 2 ? all : run(false);
   }
 
-  const searchConditions = (items, q) => rank(items, q, (c) => [[c.name, 5], [c.aka, 4], [c.cat, 1]]);
-  const searchBenefits = (items, q) => rank(items, q, (b) => [[b.name, 5], [b.sum, 1], [b.what.join(" "), 1]]);
-  const searchMedicines = (items, q) => rank(items, q, (m) => [[m.name, 5], [m.brands, 5], [m.use, 2], [m.group, 1]]);
+  // Both languages are always searched, whichever one is on screen
+  const searchConditions = (items, q) => rank(items, q, (c) => [[c.name, 5], [c.en.name, 5], [c.aka, 4], [c.cat, 1], [c.en.cat, 1]]);
+  const searchBenefits = (items, q) => rank(items, q, (b) => [[b.name, 5], [b.en.name, 5], [b.sum, 1], [b.en.sum, 1], [b.what.join(" "), 1], [b.en.what.join(" "), 1]]);
+  const searchMedicines = (items, q) => rank(items, q, (m) => [[m.name, 5], [m.brands, 5], [m.use, 2], [m.en.use, 2], [m.group, 1], [m.en.group, 1]]);
 
   // The official list is long, so this is a plain "contains every word" filter
   function filterRates(rows, groups, { q = "", kind = "", sort = "" }) {
@@ -101,9 +102,34 @@
   };
   const METRO = "Metro Manila";
   const parentOf = ([name, region]) => CITY_IN[name] || (region === "NCR at Rizal" && name !== "Rizal" && name !== METRO ? METRO : "");
-  const inPlace = (prov, picked) => !picked || prov[0] === picked || parentOf(prov) === picked;
-  const placeNames = (provs) => [...new Set(provs.flatMap((p) => [p[0], parentOf(p)]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
-  root.PHL = { inPlace, parentOf, placeNames, clean, words, almost, searchConditions, searchBenefits, searchMedicines, filterRates, contribution, peso, csv };
+  // One box for "where are you": town, city, province, Metro Manila, or the name of the hospital.
+  // The province comes first, then the city or town with that name, then other matches.
+  // `area` tells if the words were a place, not a hospital name.
+  const SHORT = { qc: "quezon city", ncr: "metro manila", cdo: "cagayan de oro", gensan: "general santos" };
+  const plain = (s) => clean(s.replace(/['’]/g, ""));
+  function findPlaces(list, query, kind, sector) {
+    const typed = plain(query), q = SHORT[typed] || typed, words = q.split(" ").filter(Boolean);
+    const hits = [];
+    for (const r of list.rows) {
+      if ((kind && r[6].split("|")[0] !== kind) || (sector && r[5] !== sector)) continue;
+      const prov = list.provs[r[3]], around = plain(parentOf(prov)), province = plain(prov[0]), town = plain(r[2]);
+      const area = " " + [town, province, around].join(" "), name = plain(r[0]), street = plain(r[1]);
+      if (!words.every((w) => area.includes(w) || name.includes(w) || street.includes(w))) continue;
+      const rank = province === q || around === q ? 0 : [province, town].some((x) => x === q || x === q + " city") ? 1
+        : words.every((w) => area.includes(" " + w)) ? 2 : words.every((w) => name.includes(w)) ? 3 : 4;
+      hits.push([rank, r]);
+    }
+    hits.sort((a, b) => a[0] - b[0]);
+    return { rows: hits.map((x) => x[1]), area: Boolean(q && hits.length && hits[0][0] <= 2) };
+  }
+  // The provinces (cities counted with them) that have the most entries, for the quick buttons
+  function busiest(list, count) {
+    const tally = new Map();
+    for (const r of list.rows) { const p = list.provs[r[3]], name = parentOf(p) || p[0]; tally.set(name, (tally.get(name) || 0) + 1); }
+    return [...tally].sort((a, b) => b[1] - a[1]).slice(0, count).map((x) => x[0]);
+  }
+
+  root.PHL = { findPlaces, busiest, parentOf, clean, words, almost, searchConditions, searchBenefits, searchMedicines, filterRates, contribution, peso, csv };
   if (typeof module !== "undefined") module.exports = root.PHL;
 })(typeof window !== "undefined" ? window : globalThis);
