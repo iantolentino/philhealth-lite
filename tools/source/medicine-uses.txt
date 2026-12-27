@@ -1,0 +1,153 @@
+# Category order follows PhilHealth Circular 2026-0022, Annex A.1. "name | plain use | common brand names, for search only"
+# The use is a short plain-language note. The doctor decides if a medicine is right for you.
+== Laban sa impeksyon
+Aciclovir | herpes, bulutong-tubig, shingles
+Albendazole | bulate
+Amoxicillin | impeksyong dulot ng bacteria
+Amoxicillin + Clavulanic Acid (Co-amoxiclav) | impeksyong dulot ng bacteria | Augmentin
+Azithromycin | impeksyong dulot ng bacteria, chlamydia | Zithromax
+Cefixime | impeksyong dulot ng bacteria, typhoid, tulo
+Cefuroxime | impeksyong dulot ng bacteria
+Ciprofloxacin | impeksyong dulot ng bacteria, typhoid
+Clarithromycin | impeksyon sa baga, H. pylori sa tiyan
+Clindamycin | impeksyon sa balat at lalamunan
+Clotrimazole | buni, an-an at iba pang fungus sa balat
+Cloxacillin | impeksyon sa balat
+Doxycycline | leptospirosis, chlamydia at iba pang impeksyon
+Entecavir | hepatitis B
+Erythromycin | impeksyong dulot ng bacteria
+Fluconazole | impeksyong dulot ng fungus
+Ketoconazole | fungus sa balat at anit
+Mebendazole | bulate
+Metronidazole | amoebiasis at iba pang impeksyon | Flagyl
+Nitrofurantoin | UTI
+Oseltamivir | trangkaso (influenza) | Tamiflu
+Sulfamethoxazole + Trimethoprim (Co-trimoxazole) | impeksyong dulot ng bacteria | Bactrim
+Tenofovir Alafenamide | hepatitis B
+Tenofovir Disoproxil Fumarate | hepatitis B
+Tobramycin | impeksyon sa mata
+Tobramycin + Dexamethasone | impeksyon at pamamaga ng mata
+Valaciclovir | herpes, shingles
+== Pampalabnaw ng dugo
+Apixaban | iwas pamumuo ng dugo | Eliquis
+Aspirin | iwas atake sa puso at stroke
+Clopidogrel | iwas atake sa puso at stroke | Plavix
+Rivaroxaban | iwas pamumuo ng dugo | Xarelto
+Warfarin | iwas pamumuo ng dugo
+== Altapresyon at puso
+Amlodipine | altapresyon | Norvasc
+Atenolol | altapresyon, pananakit ng dibdib (angina)
+Bisoprolol | altapresyon, sakit sa puso
+Captopril | altapresyon, paghina ng puso
+Carvedilol | altapresyon, paghina ng puso
+Clonidine | altapresyon
+Diltiazem | pananakit ng dibdib (angina)
+Enalapril | altapresyon, paghina ng puso
+Enalapril + Hydrochlorothiazide | altapresyon
+Felodipine | altapresyon
+Hydrochlorothiazide | altapresyon
+Irbesartan | altapresyon
+Irbesartan + Hydrochlorothiazide | altapresyon
+Isosorbide Dinitrate | pananakit ng dibdib (angina)
+Isosorbide Mononitrate | pananakit ng dibdib (angina)
+Losartan | altapresyon, sakit sa bato dahil sa diabetes | Cozaar Lifezar
+Losartan + Hydrochlorothiazide | altapresyon
+Methyldopa | altapresyon habang buntis
+Metoprolol | altapresyon, pananakit ng dibdib (angina)
+Nifedipine | altapresyon
+Sacubitril + Valsartan | paghina ng puso
+Spironolactone | paghina ng puso, pamamanas
+Tamsulosin | paglaki ng prostate | Harnal
+Telmisartan | altapresyon | Micardis
+Telmisartan + Hydrochlorothiazide | altapresyon
+Valsartan | altapresyon, paghina ng puso | Diovan
+Valsartan + Hydrochlorothiazide | altapresyon
+Verapamil | altapresyon, tibok ng puso
+== Balat at resistensya
+Betamethasone | pamamaga at pangangati ng balat
+Clobetasol | pamamaga at pangangati ng balat
+Cyclosporine | iwas pagtanggi ng katawan sa bagong bato
+Hydrocortisone | pamamaga at pangangati ng balat
+== Diabetes, cholesterol at thyroid
+Atorvastatin | mataas na cholesterol | Lipitor
+Biphasic Isophane Human Insulin 70/30 | diabetes (insulin)
+Dapagliflozin | diabetes | Forxiga
+Fenofibrate | mataas na cholesterol at triglycerides
+Gliclazide | diabetes | Diamicron
+Insulin Glargine | diabetes (insulin) | Lantus
+Isophane (NPH) Human Insulin | diabetes (insulin)
+Levothyroxine | mahinang thyroid (hypothyroidism)
+Metformin | diabetes | Glucophage
+Methimazole (Thiamazole) | sobrang aktibong thyroid (hyperthyroidism)
+Propylthiouracil | sobrang aktibong thyroid (hyperthyroidism)
+Regular Insulin | diabetes (insulin)
+Rosuvastatin | mataas na cholesterol | Crestor
+Simvastatin | mataas na cholesterol
+== Family planning
+Ethinylestradiol + Desogestrel | pills para hindi mabuntis
+Ethinylestradiol + Levonorgestrel | pills para hindi mabuntis
+Ethinylestradiol + Norethisterone | pills para hindi mabuntis
+Lynestrenol | pills para hindi mabuntis
+== Tuberculosis (TB)
+Ethambutol | TB
+Isoniazid + Rifampicin | TB
+Isoniazid + Rifampicin + Pyrazinamide | TB
+Isoniazid + Rifampicin + Pyrazinamide + Ethambutol | TB
+== Tiyan at pagtatae
+Aluminum + Magnesium Hydroxide | pangangasim ng sikmura | Maalox
+Metoclopramide | pagsusuka
+Omeprazole | ulcer, pangangasim ng sikmura (GERD) | Losec
+Oral Rehydration Salts (ORS) | pagtatae at pagkaubos ng tubig sa katawan | Hydrite oresol
+Zinc | pagtatae
+== Isip at epilepsy
+Biperiden | side effect ng ilang gamot sa isip, paninigas ng kalamnan
+Carbamazepine | epilepsy, bipolar disorder
+Chlorpromazine | schizophrenia
+Clozapine | schizophrenia
+Escitalopram | depression, anxiety
+Olanzapine | schizophrenia, bipolar disorder
+Risperidone | schizophrenia, bipolar disorder
+Sertraline | depression, anxiety
+Valproic Acid | epilepsy, bipolar disorder
+== Buto, kasukasuan at gout
+Alendronate | marupok na buto (osteoporosis)
+Allopurinol | gout, mataas na uric acid
+Calcium Carbonate + Vitamin D3 | buto
+Colchicine | gout
+Eperisone | paninigas ng kalamnan
+== Ugat (nerve)
+Gabapentin | pananakit ng ugat matapos ang shingles
+== Pananakit at lagnat
+Celecoxib | pananakit, arthritis | Celebrex
+Diclofenac | pananakit, pamamaga | Voltaren
+Ibuprofen | pananakit, lagnat, dysmenorrhea | Advil Medicol
+Mefenamic Acid | pananakit, dysmenorrhea | Ponstan Dolfenal
+Naproxen | pananakit, arthritis, gout | Flanax
+Paracetamol | lagnat, pananakit | Biogesic Tempra Calpol
+Tramadol | matinding pananakit
+== Hika, ubo, sipon at allergy
+Budesonide + Formoterol | hika, COPD | Symbicort
+Butamirate | ubo
+Cetirizine | allergy | Virlix Zyrtec
+Chlorphenamine | allergy, sipon
+Diphenhydramine | allergy | Benadryl
+Fluticasone + Salmeterol | hika, COPD | Seretide
+Ipratropium | hika
+Ipratropium + Salbutamol | COPD | Combivent Duavent
+Loratadine | allergy | Claritin
+Montelukast | hika, allergy | Singulair
+Prednisone | hika at iba pang pamamaga
+Salbutamol | hika | Ventolin
+Tiotropium | COPD
+Lagundi (Vitex negundo) | ubo | Ascof
+== Pagtigil sa sigarilyo
+Nicotine | tulong para tumigil sa paninigarilyo
+== Dugo at iba pa
+Folic Acid + Iron | iwas anemia, lalo na sa buntis
+Iron (Ferrous Salt) | anemia (kulang sa dugo)
+Prednisolone | pamamaga, allergy
+Topiramate | epilepsy
+Tranexamic Acid | sobrang pagdurugo
+== Bakuna
+Pneumococcal Polyvalent Vaccine | iwas pulmonya
+HPV Vaccine | iwas cervical cancer

@@ -1,0 +1,534 @@
+# GAMOT Fixed Fee Schedule, PhilHealth Circular 2026-0022, Annex A.2 (scanned pages, typed by hand)
+# "=" molecule, "*" = printed in italics (new on the list), "a" = also in the old Konsulta/YAKAP list
+# number | preparation | fixed fee in pesos ("-" = no fee set yet)
+= * Aciclovir
+1|200 mg tablet|8.25
+2|400 mg tablet|12.25
+3|800 mg tablet|24.00
+4|200 mg/5 mL suspension in 60 mL|488.50
+5|200 mg/5 mL suspension in 120 mL|661.75
+6|3% eye ointment in 4.5 g tube|198.75
+= Albendazole
+7|400 mg chewable tablet|9.75
+= * Alendronate
+8|10 mg tablet|51.50
+9|70 mg tablet|167.00
+= * Allopurinol
+10|100 mg tablet|2.50
+11|300 mg tablet|4.25
+= Aluminum + Magnesium Hydroxide
+12|200 mg + 100 mg tablet|8.50
+13|225 mg + 200 mg/5 mL suspension in 60 mL|50.50
+14|225 mg + 200 mg/5 mL suspension in 120 mL|104.00
+= a Amlodipine
+15|5 mg tablet|4.50
+16|10 mg tablet|6.50
+= a Amoxicillin
+17|250 mg capsule|4.00
+18|500 mg capsule|5.25
+19|100 mg/mL drops in 15 mL|58.25
+20|250 mg/5 mL suspension in 60 mL|92.50
+= a Amoxicillin + Clavulanic Acid (Co-amoxiclav)
+21|500 mg + 125 mg tablet|25.75
+22|875 mg + 125 mg tablet|41.25
+23|200 mg + 28.5 mg per 5 mL suspension in 70 mL|244.50
+24|400 mg + 57 mg per 5 mL suspension in 70 mL|312.00
+25|600 mg + 42.9 mg per 5 mL suspension|230.00
+= * Apixaban
+26|2.5 mg film-coated tablet|19.75
+27|5 mg film-coated tablet|25.25
+= a Aspirin
+28|80 mg tablet|2.75
+29|100 mg tablet|1.75
+= Atenolol
+30|50 mg tablet|5.50
+31|100 mg tablet|11.75
+= Atorvastatin
+32|10 mg tablet|10.00
+33|20 mg tablet|12.25
+34|40 mg tablet|17.25
+35|80 mg tablet|25.00
+= Azithromycin
+36|250 mg capsule|35.00
+37|250 mg tablet|100.00
+38|500 mg tablet|74.25
+39|200 mg/5 mL suspension in 15 mL|270.00
+40|200 mg/5 mL suspension in 60 mL|262.50
+= * Betamethasone
+41|0.05% (dipropionate) cream in 5 g tube|159.00
+42|0.05% (dipropionate) ointment in 5 g tube|63.75
+43|0.05% (dipropionate) cream in 10 g tube|79.50
+44|0.05% (dipropionate) ointment in 10 g tube|389.25
+45|0.1% (valerate) cream in 5 g tube|79.50
+46|0.1% (valerate) ointment in 5 g tube|63.75
+= * Biperiden
+47|2 mg tablet|14.00
+= * Biphasic Isophane Human Insulin 70/30
+48|100 IU/mL suspension in 5 mL vial|929.00
+49|100 IU/mL suspension in 10 mL vial|852.75
+50|100 IU/mL in 3 mL disposable syringe|811.50
+51|100 IU/mL suspension in 3 mL glass cartridge|755.50
+= * Bisoprolol
+52|2.5 mg tablet|20.00
+53|5 mg tablet|24.00
+= Budesonide + Formoterol
+54|80 mcg + 4.5 mcg x 60 doses DPI|853.25
+55|160 mcg + 4.5 mcg x 60 doses DPI|1105.00
+56|320 mcg + 9 mcg x 60 doses DPI|1533.50
+57|80 mcg + 4.5 mcg x 120 doses MDI|590.50
+58|160 mcg + 4.5 mcg x 120 doses MDI|719.75
+= Butamirate
+59|50 mg modified release tablet|8.50
+60|7.5 mg/5 mL syrup in 120 mL|121.75
+= * Calcium Carbonate + Vitamin D3
+61|500 mg elemental calcium + 400 IU vitamin D3|8.25
+62|600 mg elemental calcium + 400 IU vitamin D3|7.75
+= Captopril
+63|25 mg tablet|5.25
+64|50 mg tablet|28.00
+= * Carbamazepine
+65|200 mg tablet|4.25
+66|200 mg modified release tablet|5.00
+67|400 mg modified release tablet|11.00
+= * Carvedilol
+68|6.25 mg tablet|8.50
+69|25 mg tablet|13.00
+= Cefixime
+70|200 mg capsule|63.00
+71|400 mg capsule|127.25
+72|20 mg/mL drops in 10 mL|298.75
+73|100 mg/5 mL suspension in 60 mL|317.50
+= Cefuroxime
+74|500 mg tablet|37.25
+75|125 mg/5 mL suspension in 70 mL|309.00
+76|250 mg/5 mL suspension (50 mL content) in 120 mL bottle|320.25
+= Celecoxib
+77|100 mg capsule|31.00
+78|200 mg capsule|21.00
+79|400 mg capsule|39.50
+= Cetirizine
+80|10 mg tablet|11.25
+81|2.5 mg/mL syrup (drops) in 10 mL|126.50
+82|10 mg/mL drops in 10 mL|110.25
+83|1 mg/mL solution in 30 mL|91.00
+84|1 mg/mL solution in 60 mL|119.50
+85|5 mg/5 mL syrup in 30 mL|122.50
+= a Chlorphenamine
+86|4 mg tablet|4.00
+87|2.5 mg/5 mL syrup in 60 mL|37.75
+= * Chlorpromazine
+88|100 mg tablet|14.50
+89|200 mg tablet|20.50
+= a Ciprofloxacin
+90|250 mg tablet|32.00
+91|500 mg tablet|25.00
+= a Clarithromycin
+92|250 mg tablet|48.25
+93|500 mg tablet|56.00
+94|125 mg/5 mL suspension in 50 mL|277.00
+95|250 mg/5 mL suspension in 50 mL|632.50
+= Clindamycin
+96|150 mg capsule|14.75
+97|300 mg capsule|29.75
+98|75 mg/5 mL suspension in 60 mL|568.75
+= * Clobetasol
+99|0.05% cream in 5 g tube|255.25
+100|0.05% ointment in 5 g tube|277.00
+101|0.05% cream in 15 g tube|95.50
+102|0.05% ointment in 15 g tube|79.50
+103|0.05% shampoo in 25 mL bottle|500.00
+= Clonidine
+104|75 mcg tablet|16.50
+105|150 mcg tablet|21.50
+= Clopidogrel
+106|75 mg tablet|20.25
+= Clotrimazole
+107|1% cream in 3 g tube|63.00
+108|1% cream in 10 g tube|118.25
+109|1% cream in 20 g tube|80.75
+= Cloxacillin
+110|500 mg capsule|7.75
+111|250 mg/5 mL solution in 60 mL|74.50
+= * Clozapine
+112|25 mg tablet|14.00
+113|100 mg tablet|43.00
+= Colchicine
+114|500 mcg tablet|3.25
+= * Cyclosporine
+115|25 mg capsule|33.00
+116|50 mg capsule|12.50
+117|100 mg capsule|130.50
+118|100 mg/mL solution in 50 mL|5886.25
+= Dapagliflozin
+119|10 mg film-coated tablet|25.75
+= * Diclofenac
+120|25 mg (sodium) tablet|1.75
+121|25 mg (potassium) tablet|16.00
+122|25 mg (sodium) capsule|12.25
+123|25 mg (potassium) capsule|3.50
+124|50 mg (sodium) tablet|1.75
+125|50 mg (potassium) tablet|1.75
+126|50 mg (sodium) capsule|1.75
+127|50 mg (potassium) capsule|1.75
+128|50 mg (sodium) enteric-coated tablet|1.75
+129|50 mg (sodium) modified release tablet|1.75
+130|100 mg (sodium) modified release tablet|2.50
+131|100 mg (potassium) modified release tablet|2.50
+132|100 mg (sodium) modified release capsule|2.50
+133|100 mg (potassium) modified release capsule|2.50
+= Diltiazem
+134|60 mg modified release capsule|15.75
+135|120 mg modified release capsule|96.50
+136|180 mg modified release capsule|115.75
+137|60 mg tablet|21.00
+138|120 mg modified release tablet|96.50
+139|180 mg modified release tablet|115.75
+= Diphenhydramine
+140|25 mg capsule|14.75
+141|50 mg capsule|12.75
+142|12.5 mg/5 mL syrup in 30 mL|77.25
+143|12.5 mg/5 mL syrup in 60 mL|108.00
+= Doxycycline
+144|100 mg capsule|23.75
+= a Enalapril
+145|5 mg tablet|6.00
+146|20 mg tablet|11.00
+= Enalapril + Hydrochlorothiazide
+147|20 mg + 12.5 mg tablet|16.00
+= * Entecavir
+148|500 mcg tablet|287.50
+149|500 mcg film-coated tablet|233.25
+= * Eperisone
+150|50 mg tablet|21.75
+= Erythromycin
+151|500 mg tablet|10.75
+152|200 mg/5 mL suspension in 60 mL|318.50
+153|0.5% eye ointment in 3.5 g tube|167.50
+154|0.5% eye ointment in 5 g tube|153.50
+= * Escitalopram
+155|10 mg tablet|41.50
+= * Ethambutol
+156|100 mg tablet (for children)|4.25
+157|200 mg tablet|4.25
+158|400 mg tablet|5.00
+= * Ethinylestradiol + Desogestrel
+159|30 mcg + 150 mcg pills, 21 or 28-day pack|107.50
+= * Ethinylestradiol + Levonorgestrel
+160|30 mcg + 150 mcg pills, 21 or 28-day pack|39.75
+= * Ethinylestradiol + Norethisterone
+161|35 mcg + 400 mcg pills, 21 or 28-day pack|59.75
+= * Felodipine
+162|5 mg modified release tablet|10.25
+163|10 mg modified release tablet|25.25
+= Fenofibrate
+164|200 mg capsule|15.75
+165|160 mg tablet|27.25
+= Fluconazole
+166|50 mg capsule|186.75
+167|150 mg capsule|375.00
+168|200 mg capsule|693.00
+= a Fluticasone + Salmeterol
+169|50 mcg + 25 mcg x 120 actuations MDI|429.25
+170|125 mcg + 25 mcg x 120 actuations MDI|569.25
+171|250 mcg + 25 mcg x 120 actuations MDI|737.00
+172|100 mcg + 50 mcg x 28 doses DPI|1084.50
+173|100 mcg + 50 mcg x 60 doses DPI|1084.50
+174|250 mcg + 50 mcg x 28 doses DPI|1500.75
+175|250 mcg + 50 mcg x 60 doses DPI|1156.25
+176|500 mcg + 50 mcg x 28 doses DPI|798.50
+177|500 mcg + 50 mcg x 60 doses DPI|1981.75
+= Folic Acid + Iron
+178|60 mg elemental iron + 400 mcg capsule|8.75
+179|60 mg elemental iron + 400 mcg tablet|8.75
+180|60 mg elemental iron + 400 mcg film-coated tablet|8.75
+= Gabapentin
+181|100 mg capsule|25.75
+182|300 mg capsule|32.50
+= a Gliclazide
+183|30 mg modified release tablet|6.75
+184|60 mg modified release tablet|27.00
+185|80 mg tablet|2.50
+= * HPV Vaccine
+186|types 6, 11, 16, 18: 0.5 mL pre-filled syringe|-
+187|types 6, 11, 16, 18: 0.5 mL vial|-
+188|types 16 and 18: 0.5 mL pre-filled syringe|-
+189|types 16 and 18: 0.5 mL vial|-
+= a Hydrochlorothiazide
+190|12.5 mg tablet|3.50
+191|25 mg tablet|4.00
+= * Hydrocortisone
+192|1% cream in 5 g tube|119.25
+193|1% ointment in 5 g tube|136.75
+194|1% cream in 10 g tube|119.25
+195|1% ointment in 10 g tube|190.75
+= Ibuprofen
+196|200 mg tablet|5.00
+197|400 mg tablet|8.75
+198|100 mg/5 mL suspension in 60 mL|67.75
+199|200 mg/5 mL suspension in 60 mL|103.75
+= * Insulin Glargine
+200|100 IU/mL in 10 mL vial|1623.25
+201|100 IU/mL in 3 mL pre-filled pen|722.25
+= Ipratropium
+202|250 mcg/mL solution in 2 mL unit dose (for nebulizer)|29.75
+= Ipratropium + Salbutamol
+203|500 mcg + 2.5 mg solution in 2.5 mL unit dose (for nebulizer)|45.25
+204|20 mcg + 100 mcg x 200 doses MDI|1083.00
+= * Irbesartan
+205|150 mg tablet|11.25
+206|300 mg tablet|17.25
+= * Irbesartan + Hydrochlorothiazide
+207|150 mg + 12.5 mg tablet|24.50
+= Iron (Ferrous Salt)
+208|60 mg elemental iron tablet|1.25
+209|15 mg elemental iron per 0.6 mL drops in 15 mL|31.50
+210|15 mg elemental iron per 0.6 mL drops in 30 mL|252.00
+211|30 mg elemental iron per 5 mL syrup in 60 mL|259.00
+= * Isoniazid + Rifampicin
+212|50 mg + 75 mg dispersible tablet (for children)|7.25
+213|75 mg + 150 mg tablet|8.25
+= * Isoniazid + Rifampicin + Pyrazinamide
+214|50 mg + 75 mg + 150 mg dispersible tablet (for children)|8.75
+= * Isoniazid + Rifampicin + Pyrazinamide + Ethambutol
+215|75 mg + 150 mg + 400 mg + 275 mg tablet|9.75
+= * Isophane (NPH) Human Insulin
+216|100 IU/mL in 3 mL pre-filled syringe|725.25
+217|100 IU/mL in 5 mL vial|878.00
+218|100 IU/mL in 10 mL vial|970.00
+= Isosorbide Dinitrate
+219|5 mg sublingual tablet|18.00
+220|10 mg tablet|15.75
+221|20 mg tablet|4.75
+222|20 mg modified release tablet|18.50
+= Isosorbide Mononitrate
+223|40 mg tablet|8.25
+224|30 mg modified release capsule|14.50
+225|60 mg modified release capsule|20.75
+226|30 mg modified release tablet|17.00
+227|60 mg modified release tablet|37.50
+= Ketoconazole
+228|2% cream in 3.5 g tube|118.75
+229|2% cream in 15 g tube|91.50
+230|2% shampoo in 6 mL sachet|51.75
+231|2% shampoo in 60 mL bottle|242.25
+232|2% shampoo in 100 mL bottle|433.50
+= * Levothyroxine
+233|12.5 mcg tablet|4.25
+234|25 mcg tablet|5.75
+235|50 mcg tablet|7.25
+236|100 mcg tablet|13.50
+237|150 mcg tablet|21.25
+= Loratadine
+238|10 mg tablet|4.25
+239|10 mg film-coated tablet|4.25
+240|5 mg/5 mL syrup in 30 mL|208.50
+= a Losartan
+241|50 mg tablet|9.00
+242|100 mg tablet|12.00
+= Losartan + Hydrochlorothiazide
+243|50 mg + 12.5 mg tablet|9.50
+= * Lynestrenol
+244|500 mcg tablet|156.50
+= Mebendazole
+245|100 mg tablet|6.00
+246|100 mg capsule|6.00
+247|500 mg tablet|41.50
+248|500 mg chewable tablet|11.25
+249|50 mg/mL suspension in 10 mL|127.00
+250|100 mg/5 mL suspension in 30 mL|305.00
+251|100 mg/5 mL suspension in 60 mL|40.75
+= Mefenamic Acid
+252|250 mg capsule|3.00
+253|500 mg capsule|3.50
+254|250 mg tablet|3.00
+255|500 mg tablet|3.50
+= a Metformin
+256|500 mg film-coated tablet|4.75
+257|500 mg tablet|4.75
+258|850 mg tablet|5.25
+= * Methimazole (Thiamazole)
+259|5 mg tablet|6.25
+260|10 mg tablet|15.75
+= Methyldopa
+261|250 mg tablet|11.00
+= * Metoclopramide
+262|10 mg tablet|4.25
+263|5 mg/5 mL syrup in 60 mL|36.00
+= a Metoprolol
+264|50 mg tablet|2.25
+265|100 mg tablet|3.50
+= Metronidazole
+266|250 mg tablet|11.00
+267|500 mg tablet|13.25
+268|125 mg/5 mL (base) or 200 mg/mL (benzoate) suspension in 60 mL|81.50
+= Montelukast
+269|4 mg granules in sachet|22.00
+270|4 mg chewable tablet|20.50
+271|5 mg chewable tablet|15.50
+272|10 mg tablet|28.75
+= Naproxen
+273|275 mg (sodium) or 250 mg (base) tablet|7.00
+274|550 mg (sodium) or 500 mg (base) tablet|12.50
+= * Nicotine
+275|1 mg gum|11.00
+276|1 mg pastille|11.00
+277|2 mg gum|11.00
+278|2 mg pastille|11.00
+= * Nifedipine
+279|10 mg capsule|4.25
+280|30 mg modified release tablet|35.50
+= a Nitrofurantoin
+281|50 mg capsule|35.75
+282|100 mg capsule|17.00
+= * Olanzapine
+283|5 mg tablet|35.50
+284|10 mg tablet|37.00
+285|10 mg orodispersible tablet|39.25
+= Omeprazole
+286|20 mg capsule|19.00
+287|40 mg capsule|27.50
+= a Oral Rehydration Salts (ORS)
+288|ORS 75-replacement, 20.5 g sachet|12.00
+= Oseltamivir
+289|75 mg capsule|110.00
+= a Paracetamol
+290|300 mg tablet|3.00
+291|500 mg tablet|2.25
+292|100 mg/mL drops in 15 mL|49.50
+293|120 mg/5 mL syrup in 30 mL|95.00
+294|120 mg/5 mL suspension in 30 mL|95.00
+295|120 mg/5 mL syrup in 60 mL|35.00
+296|120 mg/5 mL suspension in 60 mL|35.00
+297|120 mg/5 mL syrup in 120 mL|138.75
+298|120 mg/5 mL suspension in 120 mL|138.75
+299|250 mg/5 mL syrup in 30 mL|77.75
+300|250 mg/5 mL suspension in 30 mL|77.75
+301|250 mg/5 mL syrup in 60 mL|52.50
+302|250 mg/5 mL suspension in 60 mL|52.50
+303|250 mg/5 mL syrup in 120 mL|255.00
+304|250 mg/5 mL suspension in 120 mL|255.00
+305|125 mg suppository|6.75
+306|250 mg suppository|29.25
+= * Pneumococcal Polyvalent Vaccine
+307|25 mcg/0.5 mL, pre-filled syringe or single dose vial|-
+= * Prednisolone
+308|15 mg/5 mL syrup in 60 mL|127.25
+309|0.5% eye drops in 5 mL|289.25
+310|1% eye drops in 5 mL|167.00
+= a Prednisone
+311|5 mg tablet|1.75
+312|10 mg tablet|3.25
+313|20 mg tablet|6.50
+314|10 mg/5 mL suspension in 60 mL|134.25
+= * Propylthiouracil
+315|50 mg tablet|8.25
+= * Regular Insulin
+316|100 IU/mL in 3 mL pre-filled syringe|928.25
+317|100 IU/mL in 5 mL vial|874.75
+318|100 IU/mL in 10 mL vial|979.50
+= * Risperidone
+319|1 mg tablet|35.00
+320|2 mg tablet|37.75
+321|4 mg tablet|102.75
+322|2 mg orodispersible tablet|40.25
+= * Rivaroxaban
+323|15 mg film-coated tablet|131.50
+324|20 mg film-coated tablet|131.50
+= Rosuvastatin
+325|10 mg tablet|16.25
+326|20 mg tablet|23.25
+= * Sacubitril + Valsartan
+327|24.3 mg + 25.7 mg tablet (50 mg)|55.75
+328|48.6 mg + 51.4 mg tablet (100 mg)|55.75
+329|97.2 mg + 102.8 mg tablet (200 mg)|55.75
+= a Salbutamol
+330|2 mg/5 mL syrup in 60 mL|60.00
+331|1 mg/mL solution in 2.5 mL unit dose (for nebulizer)|18.00
+332|2 mg/mL solution in 2.5 mL unit dose (for nebulizer)|32.00
+333|200 mcg/dose DPI|7.00
+334|100 mcg/dose x 200 actuations MDI|195.50
+= * Sertraline
+335|50 mg tablet|44.25
+= a Simvastatin
+336|20 mg tablet|6.50
+337|40 mg tablet|10.00
+= * Spironolactone
+338|25 mg tablet|10.50
+339|50 mg tablet|23.25
+340|100 mg tablet|46.25
+= a Sulfamethoxazole + Trimethoprim (Co-trimoxazole)
+341|400 mg + 80 mg tablet|3.00
+342|800 mg + 160 mg tablet|9.50
+343|200 mg + 40 mg/5 mL suspension in 70 mL|56.00
+344|200 mg + 40 mg/5 mL suspension in 120 mL|53.25
+345|400 mg + 80 mg/5 mL suspension in 60 mL|139.00
+= Tamsulosin
+346|200 mcg capsule|47.00
+347|200 mcg orally disintegrating tablet|10.50
+348|400 mcg prolonged release film-coated tablet|30.50
+= Telmisartan
+349|40 mg tablet|10.00
+350|80 mg tablet|13.75
+= Telmisartan + Hydrochlorothiazide
+351|40 mg + 12.5 mg tablet|11.75
+= * Tenofovir Alafenamide
+352|25 mg tablet|76.50
+= * Tenofovir Disoproxil Fumarate
+353|300 mg tablet|46.50
+= Tiotropium
+354|18 mcg/dose DPI|52.50
+= Tobramycin
+355|0.3% eye drops in 5 mL|345.00
+356|0.3% eye ointment in 3.5 g tube|519.50
+= Tobramycin + Dexamethasone
+357|0.3% + 0.1% eye drops in 5 mL|164.50
+358|0.3% + 0.1% eye ointment in 3.5 g tube|491.00
+= * Topiramate
+359|25 mg tablet|29.75
+360|50 mg tablet|41.50
+361|100 mg tablet|77.75
+= * Tramadol
+362|50 mg capsule|4.25
+363|50 mg dispersible tablet|4.25
+364|100 mg modified release tablet|87.50
+= * Tranexamic Acid
+365|250 mg capsule|17.00
+366|500 mg capsule|8.25
+367|500 mg tablet|8.25
+= * Valaciclovir
+368|500 mg tablet|181.50
+= * Valproic Acid
+369|250 mg tablet|15.00
+370|500 mg tablet|27.25
+371|250 mg extended release tablet|14.50
+372|500 mg extended release tablet|27.25
+373|500 mg controlled release tablet|24.00
+374|250 mg/5 mL syrup in 120 mL|590.75
+= Valsartan
+375|80 mg tablet|14.50
+376|160 mg tablet|17.50
+377|80 mg film-coated tablet|14.50
+378|160 mg film-coated tablet|17.50
+= Valsartan + Hydrochlorothiazide
+379|80 mg + 12.5 mg tablet|16.75
+= * Verapamil
+380|80 mg tablet|42.75
+381|240 mg modified release tablet|72.50
+= Lagundi (Vitex negundo)
+382|300 mg tablet|4.00
+383|600 mg tablet|5.25
+384|300 mg/5 mL syrup in 60 mL|79.00
+385|300 mg/5 mL syrup in 120 mL|128.00
+386|600 mg/5 mL syrup in 60 mL|97.50
+387|600 mg/5 mL syrup in 120 mL|139.75
+= * Warfarin
+388|1 mg tablet|19.25
+389|2.5 mg tablet|22.50
+390|5 mg tablet|28.75
+= Zinc
+391|10 mg elemental zinc chewable tablet|3.25
+392|30 mg elemental zinc tablet|5.00
+393|10 mg elemental zinc per mL drops in 15 mL|51.50
+394|20 mg elemental zinc per 5 mL syrup in 60 mL|85.00
+395|70 mg/5 mL (10 mg elemental zinc) syrup in 60 mL|93.00
+396|70 mg/5 mL (10 mg elemental zinc) syrup in 120 mL|88.50
