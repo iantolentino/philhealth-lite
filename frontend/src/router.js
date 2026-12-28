@@ -20,9 +20,13 @@ export function parse(hash) {
 export const mainIndex = (r) => (r.id || r.params.get("t") ? -1 : MAIN.indexOf(r.page));
 export const tabIndex = (r) => MAIN.indexOf(PARENT[r.page] ?? r.page);
 
+// Two halves of one page (not sick, sick). They change in place, without a slide.
+export const halfOf = (r) => (!r.id && ["walang-sakit", "benepisyo"].includes(r.page) ? r.page : "");
+
 // "next" slides to the left, "prev" to the right, "" does not slide
 export function direction(from, to) {
   if (from.page === to.page && from.id === to.id && from.params.get("t") === to.params.get("t")) return "";
+  if (halfOf(from) && halfOf(to)) return "";
   const main = mainIndex(to);
   return main >= 0 && main <= tabIndex(from) ? "prev" : "next";
 }

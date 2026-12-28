@@ -20,6 +20,6 @@ export default function AboutEn() {
         <li>Brand names, used only for searching</li>
         <li>Medicines marked “Also used for this”. A doctor should decide.</li>
       </ul></section>
-    <section><h2>Privacy</h2><p>The app has no accounts and no database. Searching happens only in your browser. Your chosen language and the last place you searched are saved only on your device. Google provides the font, so it can see your IP address. If you tap “Map”, you go to Google Maps.</p></section>
+    <section><h2>Privacy</h2><p>The app has no accounts and no database. Searching happens only in your browser. Your chosen language, the last place you searched, and that you have read the notice are saved only on your device. Google provides the font, so it can see your IP address. If you tap “Map”, you go to Google Maps.</p></section>
   </>;
 }

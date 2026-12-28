@@ -1,9 +1,9 @@
 // The whole official list, for people who want to study it
 import { useDeferredValue, useMemo, useState } from "react";
 import { useData } from "../data.js";
-import { csv, filterRates, peso } from "../logic.js";
+import { correctRates, csv, filterRates, peso } from "../logic.js";
 import { useKept, useRouter } from "../router.js";
-import { Back, Head, Hotline, Loading, MoreButton, Out, Sources } from "../ui.jsx";
+import { Back, Fixed, Head, Hotline, Loading, MoreButton, Out, Sources } from "../ui.jsx";
 import { useTitle, useWords } from "../words.js";
 
 const PAGE = 20;
@@ -35,9 +35,14 @@ export default function FullList({ params }) {
 
 function Found({ data, wanted, shown, grow }) {
   const { t, number } = useWords();
-  const hits = useMemo(() => filterRates(data.rows, data.groups, wanted), [data, wanted]);
+  const { hits, fixed } = useMemo(() => {
+    const plain = filterRates(data.rows, data.groups, wanted), q = !plain.length && wanted.q.trim() ? correctRates(data.rows, data.groups, wanted.q) : "";
+    const again = q ? filterRates(data.rows, data.groups, { ...wanted, q }) : [];
+    return again.length ? { hits: again, fixed: q } : { hits: plain, fixed: "" };
+  }, [data, wanted]);
   const save = () => download("philhealth-list.csv", [["Code", "Name", "Group", "Type", "Amount (PHP)", "Infirmary amount (PHP)", "Effective from or source"], ...hits.map((r) => [r[0], r[1], data.groups[r[5]], ["Illness", "Procedure", "Special package"][r[4]], r[2] || "", r[3] || "", r[6]])]);
   return <div>
+    <Fixed q={wanted.q.trim()} fixed={fixed} />
     <p className="found" role="status">{t("ofTotal", { n: number(hits.length), t: number(data.rows.length) })}</p>
     {hits.length ? <>
       <p><button type="button" className="button" onClick={save}>{t(hits.length === data.rows.length ? "csvAll" : "csvSome")}</button></p>

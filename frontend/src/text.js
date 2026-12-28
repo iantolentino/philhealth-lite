@@ -8,8 +8,7 @@ export const TEXT = {
   back: ["Bumalik", "Back"],
 
   homeTitle: ["Ano ang sakit o kailangan mo?", "What illness or help do you need?"],
-  homeLead: ["Alamin kung sagot ng PhilHealth, magkano, at saan pupunta.", "See if PhilHealth covers it, how much, and where to go."],
-  searchLabel: ["Sakit, operasyon o gamot", "Illness, operation or medicine"], searchHint: ["Hal. hika", "e.g. asthma"], searchButton: ["Hanapin", "Search"],
+  searchLabel: ["Sakit, operasyon, gamot o lugar", "Illness, operation, medicine or place"], searchHint: ["Hal. hika o Mabalacat", "e.g. asthma or Mabalacat"], searchButton: ["Hanapin", "Search"],
   common: ["Madalas hanapin", "Common searches"], allIllness: ["Lahat ng {n} sakit", "All {n} illnesses"], allIllnessSub: ["Nakaayos ayon sa uri", "Grouped by type"],
   start: ["O pumili dito", "Or choose here"],
   tileHealthy: ["Wala akong sakit", "I'm not sick"], tileHealthySub: ["Libreng check-up, dentista, cancer screening", "Free check-up, dentist, cancer screening"],
@@ -18,6 +17,7 @@ export const TEXT = {
   tilePlaces: ["Saan ako pupunta?", "Where do I go?"], tilePlacesSub: ["Ospital, clinic at botika na malapit", "Hospitals, clinics and pharmacies near you"],
   tileGuide: ["Paano maging miyembro?", "How do I join?"], tileGuideSub: ["Rehistro, hulog at paggamit", "Registration, payments and claims"],
 
+  fixedTo: ["Resulta para sa “{f}”. Ang na-type mo ay “{q}”.", "Showing results for “{f}”. You typed “{q}”."], bigFirst: ["Nauuna ang malalaking ospital.", "Bigger hospitals are listed first."],
   rIllness: ["Sakit at operasyon", "Illnesses and operations"], rBenefits: ["Benepisyo", "Benefits"], rMeds: ["Gamot", "Medicines"],
   noResult: ["Walang nakita para sa “{q}”", "Nothing found for “{q}”"],
   noResultText: ["Hindi ibig sabihin nito na hindi ito sagot ng PhilHealth. Subukan ang ibang tawag, sa Tagalog o English, o hanapin sa buong opisyal na listahan.", "This does not mean PhilHealth does not cover it. Try another name, in Tagalog or English, or search the full official list."],
@@ -40,11 +40,10 @@ export const TEXT = {
   sources: ["Pinagmulan ng datos", "Sources"], srcBenefits: ["Benefits page ng PhilHealth", "PhilHealth benefits page"],
 
   tabHealthy: ["Walang sakit", "Not sick"], tabSick: ["May sakit", "Sick"], benefitTabs: ["Uri ng benepisyo", "Type of benefit"],
-  healthyTitle: ["May benepisyo kahit wala kang sakit", "You have benefits even if you're not sick"],
-  healthyLead: ["Para sa lahat ng Pilipino, pati dependents. Magsimula sa libreng check-up. Doon manggagaling ang karamihan ng referral.", "For all Filipinos, including dependents. Start with the free check-up. Most referrals come from there."],
-  forWho: ["Para kanino", "For whom"], all: ["Lahat", "All"], child: ["Bata", "Child"], woman: ["Babae", "Woman"], pregnant: ["Buntis", "Pregnant"], fifty: ["50 pataas", "50 and up"],
-  sickTitle: ["Benepisyo kapag may sakit", "Benefits when you're sick"], sickLead: ["Kung alam mo ang sakit, mas mabilis itong hanapin.", "If you know the illness, searching is faster."], searchIllness: ["Hanapin ang sakit", "Search an illness"],
-  notMember: ["Hindi pa miyembro? Libre ang pagpaparehistro.", "Not a member yet? Registration is free."], howRegister: ["Paano magparehistro", "How to register"],
+  healthyTitle: ["Benepisyo kahit walang sakit", "Benefits even if not sick"],
+  forWho: ["Para kanino", "For whom"], all: ["Lahat", "All"], child: ["Bata", "Child"], pregnant: ["Buntis", "Pregnant"], fifty: ["50 pataas", "50 and up"],
+  sickTitle: ["Benepisyo kapag may sakit", "Benefits when you're sick"], moreKinds: ["Iba pa", "More"],
+  kHospital: ["Ospital at emergency", "Hospital and emergency"], kKidney: ["Bato at dialysis", "Kidney and dialysis"], kCancer: ["Kanser at puso", "Cancer and heart"], kInfection: ["TB, HIV, rabies at malaria", "TB, HIV, rabies and malaria"], kTherapy: ["Therapy at gamit sa paglakad", "Therapy and walking aids"], kMind: ["Mental health at droga", "Mental health and drug treatment"],
   whatGet: ["Ano ang makukuha", "What you get"], howUse: ["Paano gamitin", "How to use it"], usedFor: ["Mga sakit na gumagamit nito", "Illnesses that use this"], seeMeds: ["Tingnan ang 135 gamot", "See the 135 medicines"],
 
   medsTitle: ["Mga gamot na sagot ng PhilHealth", "Medicines PhilHealth covers"],
@@ -57,10 +56,13 @@ export const TEXT = {
   medCaption: ["Binabayaran ng PhilHealth bawat piraso, bote o tube", "What PhilHealth pays per piece, bottle or tube"], noPrice: ["Wala pang presyo", "No price yet"], related: ["Kaugnay na sakit:", "Related illnesses:"],
   from2027: ["Simula Enero 1, 2027", "From January 1, 2027"], waitNotice: ["Hihintayin pa ang anunsyo ng PhilHealth", "Waiting for PhilHealth's announcement"], showMore: ["Ipakita pa ({n})", "Show more ({n})"],
 
-  placesTitle: ["Saan mo gustong pumunta?", "Where do you want to go?"], placesLead: ["Piliin muna ang kailangan mo.", "First choose what you need."], placesMore: ["Iba pang serbisyo", "Other services"],
-  whereAreYou: ["Saan ka? Bayan, lungsod o probinsya", "Where are you? Town, city or province"], whereHint: ["Hal. Cebu City", "e.g. Cebu City"], orPick: ["O pumili ng lugar", "Or choose a place"], moreFilters: ["Iba pang filter", "More filters"],
+  placesTitle: ["Saan mo gustong pumunta?", "Where do you want to go?"], placesLead: ["I-type ang bayan, lungsod o probinsya mo para makita kung ano ang mayroon doon.", "Type your town, city or province to see what is there."], seeAllPlaces: ["Tingnan ang lahat ng {n} ospital", "See all {n} hospitals"],
+  inPlace: ["Ano ang mayroon sa {p}", "What you can find in {p}"], inPlaceSub: ["Nasa listahan ng PhilHealth ang mga ito. Pindutin ang isa para makita ang pangalan, address at telepono.", "These are on PhilHealth's lists. Tap one to see names, addresses and phone numbers."],
+  countHere: ["{n} dito", "{n} here"], noneHere: ["Walang nakalista rito. May {n} sa {p}", "None listed here. {n} in {p}"], whichPlace: ["Aling {q}?", "Which {q}?"], otherPlace: ["Ibang lugar ba ang hanap mo?", "Looking for another place?"], moreInPlace: ["Iba pang serbisyo sa {p}", "Other services in {p}"], allInPlace: ["Tingnan ang lahat ng serbisyo sa {p}", "See all services in {p}"],
+  notPlace: ["Sakit, benepisyo o gamot ba ito?", "Is this an illness, benefit or medicine?"], seeTopic: ["Tingnan kung sagot ng PhilHealth ang “{q}”", "See if PhilHealth covers “{q}”"], byName: ["Hanapin ang ospital na may pangalang “{q}”", "Find a hospital named “{q}”"], placesNeed: ["Ano ang kailangan mo?", "What do you need?"], placesHosp: ["Mga ospital", "Hospitals"], placesMore: ["Iba pang serbisyo", "Other services"],
+  whereAreYou: ["Saan ka? Bayan, lungsod o probinsya", "Where are you? Town, city or province"], whereHint: ["Hal. Pampanga", "e.g. Pampanga"], region: ["Rehiyon", "Region"], allRegions: ["Lahat ng rehiyon", "All regions"], chooseRegion: ["Pumili ng rehiyon", "Choose a region"],
   sector: ["Public o private", "Public or private"], both: ["Pareho", "Both"], pub: ["Public (gobyerno)", "Public (government)"], priv: ["Private", "Private"], publicShort: ["Public", "Public"],
-  pickFirst: ["May {n} sa buong Pilipinas. I-type ang lugar mo para makita ang malapit sa iyo.", "There are {n} in the whole Philippines. Type your place to see the ones near you."],
+  pickFirst: ["May {n} sa buong Pilipinas. I-type ang lugar mo o pumili ng rehiyon.", "There are {n} in the whole Philippines. Type your place or choose a region."],
   found: ["{n} nakita", "{n} found"], listOf: ["Listahan ng PhilHealth, {d}", "PhilHealth list, {d}"], callFirst: ["Tumawag muna bago pumunta. Itanong kung accredited pa sila at kung bukas ang serbisyong kailangan mo.", "Call before you go. Ask if they are still accredited and if the service you need is available."],
   noPlace: ["Walang nakita. Subukan ang pangalan ng probinsya, o tingnan ang baybay.", "Nothing found. Try the name of the province, or check the spelling."], tryAll: ["Ipakita ang buong Pilipinas", "Show the whole Philippines"],
   call: ["Tawagan ang {p}", "Call {p}"], noPhone: ["Walang numero sa listahan", "No number on the list"], map: ["Mapa", "Map"], beds: ["{n} kama", "{n} beds"], officialList: ["Opisyal na listahan ng PhilHealth", "Official PhilHealth list"],
@@ -78,7 +80,11 @@ export const TEXT = {
   cAsk: ["Ilagay ang buwanang kita para makita ang hulog.", "Enter your monthly income to see your contribution."], cBad: ["Maglagay ng halagang 0 pataas, numero lang.", "Enter an amount of 0 or more, numbers only."], cMonth: ["bawat buwan ang hulog mo", "is your monthly contribution"],
   cEmployer: ["Hulog ng employer: {a} bawat buwan.", "Your employer pays: {a} a month."], cYear: ["Kabuuan mo sa isang taon: {a}.", "Your total for a year: {a}."],
   lostTitle: ["Hindi nakita ang pahina", "Page not found"], lostText: ["Baka luma na ang link. Hanapin na lang ang sakit o gamot.", "The link may be old. Search the illness or medicine instead."], lostButton: ["Bumalik sa paghahanap", "Back to search"],
-  footNot: ["Hindi ito opisyal na website ng PhilHealth.", "This is not an official PhilHealth website."], footData: ["Galing ang datos sa mga dokumento ng PhilHealth, at sinuri noong Disyembre 27, 2026. Kumpirmahin muna sa ospital o sa PhilHealth.", "The data comes from PhilHealth documents and was checked on December 27, 2026. Confirm with the hospital or PhilHealth first."],
+  footNot: ["Hindi ito opisyal na website ng PhilHealth.", "This is not an official PhilHealth website."], footRead: ["Basahin ang paalala", "Read the notice"], footRegister: ["Magparehistro sa PhilHealth", "Register with PhilHealth"],
+  noticeTitle: ["Basahin muna ito", "Please read this first"], noticeNot: ["Hindi ito ginawa o inaprubahan ng PhilHealth.", "PhilHealth did not make or approve it."],
+  noticeData: ["Galing ang datos sa mga dokumento sa philhealth.gov.ph, at sinuri noong Disyembre 27, 2026. Puwede itong magbago.", "The data comes from documents on philhealth.gov.ph and was checked on December 27, 2026. It can change."],
+  noticeConfirm: ["Bago magbayad o magpagamot, kumpirmahin muna sa ospital o sa PhilHealth.", "Before you pay or get treated, confirm with the hospital or PhilHealth."],
+  noticeDoctor: ["Hindi ito payo ng doktor. Sa emergency, pumunta agad sa pinakamalapit na ospital.", "This is not medical advice. In an emergency, go to the nearest hospital right away."], noticeRead: ["Nabasa ko na", "I have read this"],
   footCall: ["PhilHealth, 24 oras:", "PhilHealth, 24 hours:"],
 
   // Facility lists: [name], then what people go there for

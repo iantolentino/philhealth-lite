@@ -41,7 +41,7 @@ SMALL = set("OF THE AND NG SA DE DEL DELA LA LAS LOS AT NI".split())
 
 
 def nice(s):
-    s = re.sub(r"\s+", " ", (s or "")).strip(" ,")
+    s = re.sub(r"\s+", " ", (s or "")).strip(" ,").replace("Ã‘", "Ñ").replace("Ã±", "ñ")  # some lists have a broken Ñ
     out = []
     for i, w in enumerate(s.split(" ")):
         core = re.sub(r"[^A-ZÑ0-9]", "", w.upper())

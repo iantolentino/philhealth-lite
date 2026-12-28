@@ -20,6 +20,6 @@ export default function AboutTl() {
         <li>Ang mga brand name na ginagamit lang sa paghahanap</li>
         <li>Ang mga gamot na nasa ilalim ng “Ginagamit din dito”. Doktor ang dapat magpasya.</li>
       </ul></section>
-    <section><h2>Privacy</h2><p>Walang account at walang database ang app. Sa browser mo lang ginagawa ang paghahanap. Ang napiling wika at huling lugar na hinanap ay naka-save lang sa device mo. Google ang nagbibigay ng font, kaya nakikita nila ang IP address mo. Kapag pinindot mo ang “Mapa”, sa Google Maps ka pupunta.</p></section>
+    <section><h2>Privacy</h2><p>Walang account at walang database ang app. Sa browser mo lang ginagawa ang paghahanap. Ang napiling wika, ang huling lugar na hinanap, at kung nabasa mo na ang paalala ay naka-save lang sa device mo. Google ang nagbibigay ng font, kaya nakikita nila ang IP address mo. Kapag pinindot mo ang “Mapa”, sa Google Maps ka pupunta.</p></section>
   </>;
 }

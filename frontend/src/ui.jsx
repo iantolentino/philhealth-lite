@@ -33,9 +33,38 @@ export function IllnessLinks({ list }) {
 }
 
 // A part that opens and closes. It stays open when the language changes or when people come back to the page.
-export function Fold({ id, keep = id, open: atFirst = false, className = "fold", title, children }) {
+// Opening one closes the others in the same group. The tapped title stays where it is on the screen.
+const TIME = 240;
+function move(details, opening) {
+  const inside = details.lastElementChild, quick = !inside.animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const from = details.open ? inside.offsetHeight : 0;
+  inside.getAnimations?.().forEach((a) => a.cancel());
+  if (opening) details.open = true;
+  details.toggleAttribute("data-closing", !opening);
+  const done = () => { if (!opening) { details.open = false; details.removeAttribute("data-closing"); } };
+  if (quick) return done();
+  const size = (h) => ({ height: h + "px", opacity: h ? 1 : 0, overflow: "hidden" });
+  inside.animate([size(from), size(opening ? inside.scrollHeight : 0)], { duration: TIME, easing: "ease-out" }).onfinish = done;
+}
+function hold(el) {
+  const top = el.getBoundingClientRect().top, start = performance.now();
+  const step = () => {
+    const off = el.getBoundingClientRect().top - top;
+    if (Math.abs(off) >= 1) window.scrollBy(0, off);
+    if (performance.now() - start < TIME + 60) requestAnimationFrame(step);
+  };
+  step();
+}
+export function Fold({ id, keep = id, open: atFirst = false, group = "list", className = "fold", title, children }) {
   const [open, setOpen] = useKept("fold:" + keep, atFirst);
-  return <details id={id} className={className} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{title}</summary>{children}</details>;
+  const tap = (e) => {
+    e.preventDefault();
+    const own = e.currentTarget.parentElement, opening = !own.open || own.hasAttribute("data-closing");
+    if (opening && group) for (const other of document.querySelectorAll(`#view details[open][data-group="${group}"]`)) if (other !== own) move(other, false);
+    move(own, opening);
+    hold(e.currentTarget);
+  };
+  return <details id={id} className={className} data-group={group || undefined} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}><summary onClick={tap}>{title}</summary><div className="inside">{children}</div></details>;
 }
 
 export function Sources({ list }) {
@@ -44,7 +73,7 @@ export function Sources({ list }) {
     const m = url.match(/(PA|PC|circ)[-_]?(\d{4})[-_](\d{4})/);
     return m ? `PhilHealth ${m[1] === "PA" ? "Advisory" : "Circular"} ${m[2]}-${m[3]}` : t("srcBenefits");
   };
-  return <Fold keep="sources" className="fold sources" title={t("sources")}><ul className="plain">{list.map((u) => <li key={u}><Out href={u}>{name(u)}</Out></li>)}</ul></Fold>;
+  return <Fold keep="sources" group="" className="fold sources" title={t("sources")}><ul className="plain">{list.map((u) => <li key={u}><Out href={u}>{name(u)}</Out></li>)}</ul></Fold>;
 }
 
 export function Medicine({ m, only = false }) {
@@ -71,9 +100,15 @@ export function MoreButton({ left, items, shown, grow }) {
   return <button type="button" className="button wide" onClick={more}>{t("showMore", { n: number(left) })}</button>;
 }
 
+// Says what was searched instead when a word was typed wrong
+export function Fixed({ q, fixed }) {
+  const { t } = useWords();
+  return fixed ? <p className="fixed" role="status">{t("fixedTo", { q, f: fixed })}</p> : null;
+}
+
 export function Loading({ failed, retry }) {
   const { t } = useWords();
   return failed
     ? <div className="state" role="alert"><p>{t("failed")}</p><button type="button" className="button" onClick={retry}>{t("retry")}</button></div>
-    : <p className="state" role="status">{t("loading")}</p>;
+    : <div className="bones" role="status"><span className="unseen">{t("loading")}</span>{[1, 2, 3, 4].map((n) => <div key={n} aria-hidden="true"><i /><i /><i /></div>)}</div>;
 }

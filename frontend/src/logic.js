@@ -1,23 +1,14 @@
 // Search, contribution and CSV rules. No page code here, so tests can run it with Node.
-// Words that say nothing about what the person needs
-const FILLER = new Set(["ang", "ng", "sa", "na", "at", "ba", "ko", "may", "mga", "ako", "si", "ni", "kay", "o", "ano", "magkano", "covered", "cover", "sagot",
-  "philhealth", "benefit", "benefits", "benepisyo", "sakit", "disease", "libre", "libreng", "of", "the", "and", "for", "in", "is"]);
+import { clean, correct, sound, vocabulary } from "./spelling.js";
 
-const clean = (text) => String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/check up/g, "checkup").trim();
+// Words that say nothing about what the person needs
+const FILLER = new Set(["ang", "ng", "sa", "para", "na", "at", "ba", "ko", "may", "mga", "ako", "si", "ni", "kay", "o", "ano", "magkano", "covered", "cover", "sagot",
+  "philhealth", "benefit", "benefits", "benepisyo", "sakit", "disease", "libre", "libreng", "of", "the", "and", "for", "in", "is"]);
 
 function words(query) {
   const all = clean(query).split(" ").filter(Boolean);
   const useful = all.filter((w) => !FILLER.has(w));
   return useful.length ? useful : all;
-}
-
-// True when the words differ by one typed letter: added, missing, changed or swapped
-function almost(a, b) {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  const x = a.slice(i), y = b.slice(i);
-  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
 
 // fields: [[text, weight], ...]. With needAll, returns 0 when a word is not found.
@@ -29,7 +20,6 @@ function score(fields, list, needAll) {
       for (const t of clean(text).split(" ")) {
         if (t === w) best = Math.max(best, weight * 3);
         else if (w.length > 1 && t.startsWith(w)) best = Math.max(best, weight * 2);
-        else if (w.length > 4 && t.length > 4 && almost(w, t)) best = Math.max(best, weight);
       }
     }
     if (!best && needAll) return 0;
@@ -38,22 +28,44 @@ function score(fields, list, needAll) {
   return total;
 }
 
-function rank(items, query, fieldsOf) {
-  const list = words(query);
-  if (!list.length) return [];
-  const phrase = " " + clean(query) + " ";
-  const exact = (fields) => (fields.some(([text]) => (" " + clean(text) + " ").includes(phrase)) ? 20 : 0);
-  const run = (needAll) => items.map((item) => { const f = fieldsOf(item), s = score(f, needAll ? list : list.filter((w) => w.length > 2), needAll); return { item, s: s && s + exact(f) }; })
-    .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.item);
-  const all = run(true);
-  // "gamot sa altapresyon": no item has both words, so show items that have one of them
-  return all.length || list.length < 2 ? all : run(false);
+// Both languages are always searched, whichever one is on screen
+const FIELDS = {
+  illnesses: (c) => [[c.name, 5], [c.en.name, 5], [c.aka, 4], [c.cat, 1], [c.en.cat, 1]],
+  benefits: (b) => [[b.name, 5], [b.en.name, 5], [b.aka || "", 4, true], [b.sum, 1], [b.en.sum, 1], [b.what.join(" "), 1], [b.en.what.join(" "), 1]],
+  medicines: (m) => [[m.name, 5], [m.brands, 5], [m.use, 2], [m.en.use, 2], [m.group, 1], [m.en.group, 1]],
+};
+const kept = new WeakMap(); // the words of a list are collected once
+function vocabOf(list, fields) {
+  if (!kept.has(list)) kept.set(list, vocabulary(fields()));
+  return kept.get(list);
 }
 
-// Both languages are always searched, whichever one is on screen
-const searchConditions = (items, q) => rank(items, q, (c) => [[c.name, 5], [c.en.name, 5], [c.aka, 4], [c.cat, 1], [c.en.cat, 1]]);
-const searchBenefits = (items, q) => rank(items, q, (b) => [[b.name, 5], [b.en.name, 5], [b.sum, 1], [b.en.sum, 1], [b.what.join(" "), 1], [b.en.what.join(" "), 1]]);
-const searchMedicines = (items, q) => rank(items, q, (m) => [[m.name, 5], [m.brands, 5], [m.use, 2], [m.en.use, 2], [m.group, 1], [m.en.group, 1]]);
+function rank(items, query, fieldsOf, needAll) {
+  const list = needAll ? words(query) : words(query).filter((w) => w.length > 2);
+  if (!list.length) return [];
+  const phrase = " " + clean(query) + " ";
+  // A benefit's `aka` is a list with commas. When the whole search is one of them ("operasyon", "check up"), that benefit is the answer.
+  const asked = ([text, , list]) => list && text.split(",").some((x) => " " + clean(x) + " " === phrase);
+  const exact = (fields) => (fields.some(asked) ? 40 : fields.some(([text]) => (" " + clean(text) + " ").includes(phrase)) ? 20 : 0);
+  return items.map((item) => { const f = fieldsOf(item), s = score(f, list, needAll); return { item, s: s && s + exact(f) }; })
+    .filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+}
+
+// data: any of { illnesses, benefits, medicines }. Wrong words are corrected first, and `fixed` says what was searched instead.
+// `parts` has only the kinds with results, best match first.
+function search(data, query) {
+  const kinds = Object.keys(FIELDS).filter((k) => data[k]), vocab = vocabOf(data, () => kinds.flatMap((k) => data[k].flatMap(FIELDS[k])));
+  const fixed = correct(query, vocab, FILLER);
+  const run = (needAll) => kinds.map((kind) => ({ kind, hits: rank(data[kind], fixed || query, FIELDS[kind], needAll) })).filter((p) => p.hits.length);
+  let parts = run(true);
+  // "gamot sa altapresyon": no item has both words, so show items that have one of them
+  if (!parts.length && words(fixed || query).length > 1) parts = run(false);
+  parts.sort((a, b) => b.hits[0].s - a.hits[0].s);
+  return { fixed: parts.length ? fixed : "", parts: parts.map((p) => ({ kind: p.kind, items: p.hits.map((h) => h.item) })) };
+}
+
+// Used only when nothing was found: the same search with the wrong words corrected
+const correctRates = (rows, groups, query) => correct(query, vocabOf(rows, () => [...rows.map((r) => [r[1], 2]), ...groups.map((g) => [g, 1])]), FILLER);
 
 // The official list is long, so this is a plain "contains every word" filter
 function filterRates(rows, groups, { q = "", kind = "", sort = "" }) {
@@ -100,16 +112,52 @@ const CITY_IN = {
 const METRO = "Metro Manila";
 const parentOf = ([name, region]) => CITY_IN[name] || (region === "NCR at Rizal" && name !== "Rizal" && name !== METRO ? METRO : "");
 
+// The regions people know, from north to south. PhilHealth groups its lists by its own offices, so a few provinces are moved to their real region:
+// RA 12000 (2024) made the Negros Island Region, and EO 91 (2025) moved Sulu to Region IX.
+const REGIONS = [["ncr", "Metro Manila (NCR)", "NCR at Rizal"], ["car", "Cordillera (CAR)", "Cordillera (CAR)"], ["1", "Region I (Ilocos)", "Region I"], ["2", "Region II (Cagayan Valley)", "Region II"],
+  ["3", "Region III (Central Luzon)", "Region III"], ["4a", "Region IV-A (CALABARZON)", "Region IV-A"], ["4b", "Region IV-B (MIMAROPA)", "Region IV-B"], ["5", "Region V (Bicol)", "Region V"],
+  ["6", "Region VI (Western Visayas)", "Region VI"], ["nir", "Negros Island Region (NIR)", ""], ["7", "Region VII (Central Visayas)", "Region VII"], ["8", "Region VIII (Eastern Visayas)", "Region VIII"],
+  ["9", "Region IX (Zamboanga Peninsula)", "Region IX"], ["10", "Region X (Northern Mindanao)", "Region X"], ["11", "Region XI (Davao Region)", "Region XI"], ["12", "Region XII (SOCCSKSARGEN)", "Region XII"],
+  ["13", "Region XIII (Caraga)", "Caraga"], ["barmm", "Bangsamoro (BARMM)", "BARMM"]];
+const MOVED = { "Batangas": "4a", "Rizal": "4a", "Negros Occidental": "nir", "Bacolod City": "nir", "Negros Oriental": "nir", "Siquijor": "nir", "Sulu": "9" };
+const regionOf = ([name, office]) => MOVED[name] || REGIONS.find((r) => r[2] === office)?.[0] || "";
+
 // One box for "where are you": town, city, province, Metro Manila, or the name of the hospital.
 // The province comes first, then the city or town with that name, then other matches.
 // `area` tells if the words were a place, not a hospital name.
 const SHORT = { qc: "quezon city", ncr: "metro manila", cdo: "cagayan de oro", gensan: "general santos" };
-const plain = (s) => clean(s.replace(/['’]/g, ""));
-function findPlaces(list, query, kind, sector) {
+const simple = new Map(); // the names in the lists are compared many times, so each is simplified once
+const plain = (s) => {
+  if (!simple.has(s)) simple.set(s, clean(s.replace(/['’]/g, "")).replace(/\bsaint\b/g, "st").replace(/\bsanta\b/g, "sta").replace(/\bsanto\b/g, "sto").replace(/\b(cty|ciy|cit)\b/g, "city"));
+  return simple.get(s);
+};
+const SIZE = { "LEVEL 3": 0, "LEVEL 2": 1, "LEVEL 1": 2, "INF/DISP": 3 }; // hospitals: the biggest first
+const bigFirst = (a, b) => { const [x, y] = [a, b].map((r) => r[6].split("|")); return (SIZE[x[0]] ?? 0) - (SIZE[y[0]] ?? 0) || (Number(y[1]) || 0) - (Number(x[1]) || 0); };
+const placeWords = (list) => vocabOf(list, () => [...list.provs.flatMap((p) => [[plain(p[0]), 5], [plain(parentOf(p)), 5]]), ...list.rows.flatMap((r) => [[plain(r[2]), 4], [plain(r[0]), 2]])]);
+
+// Typed wrong, like "Cebo" or "Quezn City"? Then `fixed` says which place was searched instead.
+// A typed place that is not in the chosen region wins, and `region` says which region was really used.
+function findPlaces(list, query, kind, sector, region = "") {
+  const found = findIn(list, query, kind, sector, region);
+  if (!region || found.rows.length || !query?.trim()) return { ...found, region };
+  const wider = findIn(list, query, kind, sector, "");
+  return wider.rows.length ? { ...wider, region: "" } : { ...found, region };
+}
+function findIn(list, query, kind, sector, region) {
+  const found = matchPlaces(list, query, kind, sector, region), typed = plain(query || "");
+  if (!typed || found.area && !typed.includes(" ")) return { ...found, fixed: "" };
+  // "Ilo ilo", or "Tagig" when only a hospital name is spelled like that
+  const vocab = placeWords(list), joined = typed.replace(/ /g, ""), isPlace = (w) => vocab.get(w)?.weight >= 4;
+  const same = typed.includes(" ") ? isPlace(joined) && joined : [...vocab.keys()].find((w) => isPlace(w) && w.length > 3 && sound(w) === sound(typed));
+  if (found.rows.length && !same) return { ...found, fixed: "" };
+  const fixed = same || correct(typed, vocab), again = fixed && matchPlaces(list, fixed, kind, sector, region);
+  return again && again.rows.length ? { ...again, fixed } : { ...found, fixed: "" };
+}
+function matchPlaces(list, query = "", kind, sector, region) {
   const typed = plain(query), q = SHORT[typed] || typed, words = q.split(" ").filter(Boolean);
   const hits = [];
   for (const r of list.rows) {
-    if ((kind && r[6].split("|")[0] !== kind) || (sector && r[5] !== sector)) continue;
+    if ((kind && r[6].split("|")[0] !== kind) || (sector && r[5] !== sector) || (region && regionOf(list.provs[r[3]]) !== region)) continue;
     const prov = list.provs[r[3]], around = plain(parentOf(prov)), province = plain(prov[0]), town = plain(r[2]);
     const area = " " + [town, province, around].join(" "), name = plain(r[0]), street = plain(r[1]);
     if (!words.every((w) => area.includes(w) || name.includes(w) || street.includes(w))) continue;
@@ -117,14 +165,84 @@ function findPlaces(list, query, kind, sector) {
       : words.every((w) => area.includes(" " + w)) ? 2 : words.every((w) => name.includes(w)) ? 3 : 4;
     hits.push([rank, r]);
   }
-  hits.sort((a, b) => a[0] - b[0]);
+  hits.sort((a, b) => a[0] - b[0] || bigFirst(a[1], b[1]));
   return { rows: hits.map((x) => x[1]), area: Boolean(q && hits.length && hits[0][0] <= 2) };
 }
-// The provinces (cities counted with them) that have the most entries, for the quick buttons
-function busiest(list, count) {
-  const tally = new Map();
-  for (const r of list.rows) { const p = list.provs[r[3]], name = parentOf(p) || p[0]; tally.set(name, (tally.get(name) || 0) + 1); }
-  return [...tally].sort((a, b) => b[1] - a[1]).slice(0, count).map((x) => x[0]);
+
+// The town and province of a row. Cities that PhilHealth lists apart go under their province. A district of Manila counts as Manila.
+const bare = (s) => plain(s).replace(/\bcity( of)?\b/g, " ").replace(/ +/g, " ").trim();
+const keyOf = (town, province) => bare(town) + "|" + province;
+function placeOf(list, row) {
+  const prov = list.provs[row[3]], parent = parentOf(prov);
+  const manila = prov[0] === "Manila" || / Manila$/.test(row[2]) && prov[0] === METRO;
+  if (manila) return { town: "Manila", province: METRO, district: bare(row[2]) === "manila" ? "" : row[2].replace(/, Manila$/, "") };
+  return parent ? { town: prov[0], province: parent, district: "" } : { town: row[2], province: prov[0], district: "" };
+}
+// Only the rows in one exact place: "Mabalacat, Pampanga" or "Pampanga"
+function onlyIn(list, label) {
+  const cut = label.lastIndexOf(", "), town = cut < 0 ? "" : label.slice(0, cut), province = label.slice(cut < 0 ? 0 : cut + 2);
+  return { ...list, rows: list.rows.filter((r) => { const p = placeOf(list, r); return p.province === province && (!town || bare(p.town) === bare(town)); }) };
 }
 
-export { findPlaces, busiest, parentOf, clean, words, almost, searchConditions, searchBenefits, searchMedicines, filterRates, contribution, peso, csv };
+// What is in a town, province or region? `index` is data/places.json.
+function countIn(index, belongs) {
+  const total = {};
+  for (const p of index.places) if (belongs(p)) for (let i = 0; i < p[3].length; i += 2) { const type = index.types[p[3][i]]; total[type] = (total[type] || 0) + p[3][i + 1]; }
+  return total;
+}
+const inRegion = (index, region) => countIn(index, (p) => p[2] === region);
+function inPlace(index, { town, province }) {
+  const around = countIn(index, (p) => p[1] === province);
+  return { here: town ? countIn(index, (p) => p[0] === town && p[1] === province) : around, around };
+}
+
+// Words people add around the name of a place: "ospital sa Mabalacat", "clinic near Cebu"
+const AROUND = new Set("hospital hospitals ospital clinic clinics klinika pharmacy pharmacies botika drugstore doctor doktor dentist sa in near malapit at ng ang mga the of for town bayan province probinsya lungsod philhealth accredited center dialysis dental gamot yakap".split(" "));
+const label = (p) => (p.town ? `${p.town}, ${p.province}` : p.province);
+// Which place did they type? `place` is empty when several places have that name: then people choose from `others`, the biggest first.
+// `exact` tells if the whole name was typed, `fixed` is the corrected spelling.
+function namedPlace(index, query, region = "") {
+  const all = index.places.filter((p) => !region || p[2] === region), provinces = [...new Set(all.map((p) => p[1]))].map((province) => ({ town: "", province }));
+  const size = (p) => p[3].reduce((n, x, i) => n + (i % 2 ? x : 0), 0);
+  const spots = [...provinces.map((s) => ({ ...s, size: Infinity })), ...all.map((p) => ({ town: p[0], province: p[1], size: size(p) }))];
+  const typed = plain(query), asked = typed.split(" ").filter((w) => w && !AROUND.has(w)).join(" ");
+  const look = (words) => {
+    let q = SHORT[words] || words;
+    const district = Object.keys(index.also).find((d) => plain(d) === q);
+    if (district && !spots.some((s) => plain(s.town) === q)) q = plain(index.also[district]);
+    if (q.length < 3) return null;
+    // 0: the same name, 1: the same without "City" or the old name in ( ), 2: a part of the name
+    const rank = (s) => {
+      const name = s.town || s.province, short = name.replace(/ \(.*/, "");
+      if ([label(s), name].some((x) => plain(x) === q)) return 0;
+      return [label(s), name, short].some((x) => bare(x) === bare(q)) ? 1 : (" " + plain(name)).includes(" " + q) ? 2 : 3;
+    };
+    const found = spots.map((s) => ({ ...s, rank: rank(s) })).filter((s) => s.rank < 3).sort((a, b) => (a.rank === 2) - (b.rank === 2) || b.size - a.size);
+    if (!found.length) return null;
+    const named = found.filter((s) => s.rank < 2), same = found.filter((s) => s.rank === 0), exact = named.length > 0;
+    // A province, or "Quezon City" with the word City, is clear. Two towns with one name are not.
+    const place = same.find((s) => !s.town) || (same.length === 1 && / city\b|,/.test(q + " " + (query.includes(",") ? "," : "")) ? same[0] : null)
+      || (named.length === 1 ? named[0] : !exact && found.length === 1 ? found[0] : null);
+    return { place, others: found.slice(0, Math.max(9, named.length)).filter((s) => s !== place).map(label), exact };
+  };
+  const whole = look(typed), found = whole?.exact ? whole : look(asked); // "Mountain Province" is a name, "Pampanga province" is not
+  if (found) return { ...found, fixed: "" };
+  if (asked.length < 4) return null;
+  const vocab = vocabOf(index, () => [...index.places.flatMap((p) => [[plain(p[0].replace(/ \(.*/, "")), 5], [plain(p[1]), 5]]), ...Object.keys(index.also).map((d) => [plain(d), 5])]);
+  const joined = asked.replace(/ /g, ""), same = vocab.has(joined) ? joined : [...vocab.keys()].find((w) => w.length > 3 && sound(w) === sound(asked));
+  const fixed = same || correct(asked, vocab), again = fixed && look(fixed);
+  return again ? { ...again, exact: false, fixed } : null;
+}
+// In the chosen region first, then anywhere. A place that is spelled right wins over a corrected one.
+function findTown(index, query, region = "") {
+  const inside = region && namedPlace(index, query, region);
+  if (inside && !inside.fixed) return { ...inside, region };
+  const anywhere = namedPlace(index, query);
+  if (inside && (!anywhere || anywhere.fixed)) return { ...inside, region };
+  return anywhere && { ...anywhere, region: "" };
+}
+
+// Is this the whole name of an illness, benefit or medicine? Then "dengue" is never read as a town that looks like it.
+const isTopic = (data, query) => Boolean(clean(query)) && Object.keys(FIELDS).some((k) => data[k]?.some((item) => FIELDS[k](item).some(([text, weight]) => weight >= 4 && (" " + clean(text) + " ").includes(" " + clean(query) + " "))));
+export { bare, findTown, isTopic, inPlace, inRegion, keyOf, label, namedPlace, onlyIn, placeOf };
+export { findPlaces, parentOf, REGIONS, regionOf, words, search, filterRates, correctRates, contribution, peso, csv };

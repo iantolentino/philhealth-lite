@@ -9,7 +9,9 @@ const read = (file) => fs.readFileSync(new URL(file, import.meta.url), "utf8");
 const json = (file) => JSON.parse(read("../../data/" + file));
 const APP = json("app.json"), RATES = json("rates.json");
 const LISTS = Object.fromEntries(fs.readdirSync(new URL("../../data/providers", import.meta.url)).map((f) => [f.replace(".json", ""), json("providers/" + f)]));
-const first = (q) => L.searchConditions(APP.conditions, q)[0]?.id;
+const ALL = { illnesses: APP.conditions, benefits: APP.benefits, medicines: APP.medicines };
+const part = (q, kind) => L.search(ALL, q).parts.find((p) => p.kind === kind)?.items || [];
+const first = (q) => part(q, "illnesses")[0]?.id;
 
 test("people find an illness in Filipino, English or with a typo", () => {
   const cases = { "dengue": "dengue", "dengge": "dengue", "highblood": "altapresyon", "high blood pressure": "altapresyon", "covered ba ang hika": "hika", "asthma": "hika",
@@ -20,14 +22,14 @@ test("people find an illness in Filipino, English or with a typo", () => {
 });
 
 test("nothing is invented when there is no match", () => {
-  assert.deepEqual(L.searchConditions(APP.conditions, "zzzzqq"), []);
-  assert.deepEqual(L.searchConditions(APP.conditions, "   "), []);
-  assert.deepEqual(L.searchConditions(APP.conditions, "<script>"), []);
-  assert.deepEqual(L.searchConditions(APP.conditions, "<img src=x onerror=alert(1)>"), []);
+  assert.deepEqual(L.search(ALL, "zzzzqq"), { fixed: "", parts: [] });
+  assert.deepEqual(L.search(ALL, "   "), { fixed: "", parts: [] });
+  assert.deepEqual(L.search(ALL, "<script>"), { fixed: "", parts: [] });
+  assert.deepEqual(L.search(ALL, "<img src=x onerror=alert(1)>"), { fixed: "", parts: [] });
 });
 
 test("medicines are found by generic name, brand and use", () => {
-  const med = (q) => L.searchMedicines(APP.medicines, q)[0]?.name;
+  const med = (q) => part(q, "medicines")[0]?.name;
   assert.equal(med("biogesic"), "Paracetamol");
   assert.equal(med("losartan"), "Losartan");
   assert.equal(med("cholesterol")?.length > 0, true);
@@ -112,12 +114,78 @@ test("one box finds places by town, city, province, nickname or hospital name", 
   assert.ok(L.findPlaces(LISTS.hosp, "st lukes").rows.some((r) => /luke/i.test(r[0])));
   assert.equal(L.findPlaces(LISTS.hosp, "st lukes").area, false);
   assert.equal(L.findPlaces(LISTS.hosp, "cebu").area, true);
-  assert.deepEqual(L.findPlaces(LISTS.hosp, "zzzz"), { rows: [], area: false });
+  assert.deepEqual(L.findPlaces(LISTS.hosp, "zzzz"), { rows: [], area: false, fixed: "", region: "" });
   assert.equal(L.findPlaces(LISTS.hosp, "").rows.length, LISTS.hosp.rows.length);
 });
 
-test("every quick button for a place shows results", () => {
-  for (const [id, list] of Object.entries(LISTS)) for (const name of L.busiest(list, 6)) assert.ok(L.findPlaces(list, name).rows.length > 0, id + " " + name);
+test("words typed wrong still find the right illness, benefit or medicine", () => {
+  const cases = { "diabetis": "diabetes", "diyabetis": "diabetes", "diabtis": "diabetes", "newmonia": "pulmonya", "numonia": "pulmonya", "asma": "hika", "athma": "hika", "hayblood": "altapresyon", "alta presyon": "altapresyon", "highblod": "altapresyon",
+    "hart atack": "atake-sa-puso", "heartattack": "atake-sa-puso", "istrok": "stroke", "stork": "stroke", "brest canser": "breast-cancer", "apendix": "appendicitis", "kolesterol": "cholesterol", "tuberkulosis": "tb", "leptospayrosis": "leptospirosis",
+    "dinggue": "dengue", "dyalisis": "kidney", "hemoroids": "almoranas", "tigdaz": "tigdas", "diarea": "pagtatae", "skizoprenya": "schizophrenia", "sesaryan": "panganganak", "lukemya": "leukemia", "lagnatt": "lagnat", "typoid": "typhoid" };
+  for (const [q, id] of Object.entries(cases)) assert.equal(first(q), id, q);
+  const med = { "paracetmol": "Paracetamol", "biogisic": "Paracetamol", "losartn": "Losartan", "metformine": "Metformin", "amoksisilin": "Amoxicillin" };
+  for (const [q, name] of Object.entries(med)) assert.equal(part(q, "medicines")[0]?.name, name, q);
+  assert.equal(L.search(ALL, "diabetis").fixed, "diabetes"); // the page says what was searched
+  assert.equal(L.search(ALL, "diabetes").fixed, "");
+});
+
+test("a word is never changed into a different illness", () => {
+  for (const q of ["sinusitis", "nephritis", "balakubak", "facebook", "qwerty", "zzzzqq", "trabaho"]) assert.equal(L.search(ALL, q).fixed, "", q);
+  for (const [q, id] of [["tuli", "tuli"], ["tulo", "std"], ["gout", "gout"], ["goiter", "thyroid"]]) assert.equal(first(q), id, q);
+  // Every illness and medicine is found by its own name, with no correction
+  for (const c of APP.conditions) for (const name of [c.name, c.en.name]) { const r = L.search(ALL, name); assert.equal(r.fixed, "", name); assert.ok(r.parts.some((p) => p.items.slice(0, 8).includes(c)), name); }
+  for (const m of APP.medicines) { const r = L.search(ALL, m.name); assert.equal(r.fixed, "", m.name); assert.ok(part(m.name, "medicines").slice(0, 6).includes(m), m.name); }
+});
+
+test("general words show the matching benefit first", () => {
+  const cases = { "check up": "yakap", "libreng check-up": "yakap", "chek up": "yakap", "emergency": "er", "emergncy": "er", "operasyon": "admit", "opersyon": "admit", "surgery": "admit", "ospital": "admit", "dentist": "dental", "bakuna": "bakuna", "vaccine": "bakuna", "ambulance": "ambulansya", "libreng gamot": "gamot", "wheelchair": "rehab" };
+  for (const [q, id] of Object.entries(cases)) { const top = L.search(ALL, q).parts[0]; assert.equal(top.kind + " " + top.items[0].id, "benefits " + id, q); }
+});
+
+test("the name of an illness shows the illness first, and the name of a medicine shows the medicine", () => {
+  const top = (q) => L.search(ALL, q).parts[0].kind;
+  for (const q of ["diabetes", "diabetis", "hika", "asthma", "lagnat", "fever", "high blood", "altapresyon", "tb", "dengue", "cancer", "stroke", "ubo", "allergy", "buntis", "dialysis", "kidney", "depression"]) assert.equal(top(q), "illnesses", q);
+  for (const c of APP.conditions) for (const name of [c.name, c.en.name]) if (!APP.benefits.some((b) => [b.name, b.en.name].includes(name))) assert.equal(top(name), "illnesses", name);
+  for (const q of ["paracetamol", "losartan", "metformin", "biogesic", "amoxicillin"]) assert.equal(top(q), "medicines", q);
+});
+
+test("places typed wrong are found, and bigger hospitals come first", () => {
+  const find = (q, id = "hosp") => L.findPlaces(LISTS[id], q);
+  const cases = { "Cebo": "Cebu", "Manilla": "Manila", "Quezn City": "Quezon City", "Davao Ciy": "Davao City", "Iloilo Cty": "Iloilo City", "Ilo ilo": "Iloilo", "Tagig": "Taguig", "Pampangga": "Pampanga", "Kavite": "Cavite", "Baguyo": "Baguio", "Saint Luks": "St Lukes" };
+  for (const [q, right] of Object.entries(cases)) { assert.ok(find(q).rows.length, q); assert.deepEqual(find(q).rows, find(right).rows, q); }
+  assert.equal(find("Cebo").fixed, "cebu");
+  assert.equal(find("Cebu").fixed, "");
+  assert.ok(find("Manilla", "yakap").rows.length > 0);
+  const size = { "LEVEL 3": 0, "LEVEL 2": 1, "LEVEL 1": 2, "INF/DISP": 3 }, sizes = find("Cebu").rows.map((r) => size[r[6].split("|")[0]]);
+  assert.deepEqual(sizes, [...sizes].sort());
+  assert.equal(sizes[0], 0);
+  // Every province and city is found by its own name, with no correction
+  for (const list of Object.values(LISTS)) for (const [name] of list.provs) assert.equal(L.findPlaces(list, name).fixed, "", name);
+});
+
+test("every province is in one region, and the regions follow the law", () => {
+  const ids = L.REGIONS.map((r) => r[0]), place = (name) => Object.values(LISTS).flatMap((l) => l.provs).find((p) => p[0] === name);
+  for (const l of Object.values(LISTS)) for (const p of l.provs) assert.ok(ids.includes(L.regionOf(p)), p.join());
+  const known = { "Pampanga": "3", "Batangas": "4a", "Rizal": "4a", "Quezon City": "ncr", "Negros Occidental": "nir", "Bacolod City": "nir", "Negros Oriental": "nir", "Siquijor": "nir", "Iloilo": "6", "Cebu": "7", "Sulu": "9", "Basilan": "barmm", "Cotabato City": "barmm", "North Cotabato": "12", "Surigao del Norte": "13", "Palawan": "4b", "Baguio City": "car" };
+  for (const [name, id] of Object.entries(known)) assert.equal(L.regionOf(place(name)), id, name);
+  // The regions together have every hospital, once
+  const total = ids.reduce((n, id) => n + L.findPlaces(LISTS.hosp, "", "", "", id).rows.length, 0);
+  assert.equal(total, LISTS.hosp.rows.length);
+});
+
+test("a typed place and a chosen region work together", () => {
+  const find = (q, r) => L.findPlaces(LISTS.hosp, q, "", "", r);
+  assert.deepEqual(find("Mabalcat", "3").rows, find("Mabalacat", "").rows);
+  assert.equal(find("Mabalacat", "3").region, "3");
+  assert.equal(find("Cebu", "3").region, ""); // the typed place wins
+  assert.deepEqual(find("Cebu", "3").rows, find("Cebu", "").rows);
+  assert.equal(find("zzzz", "3").rows.length, 0);
+});
+
+test("the full list also accepts words typed wrong", () => {
+  const { rows, groups } = RATES;
+  assert.equal(L.correctRates(rows, groups, "apendectomy"), "appendectomy");
+  assert.equal(L.correctRates(rows, groups, "zzzzqq"), "");
 });
 
 test("every word on the screen exists in both languages", () => {
@@ -140,4 +208,46 @@ test("the long pages have both languages with the same numbers and links", () =>
     assert.deepEqual(facts(tl), facts(en), page);
     assert.deepEqual(links(tl), links(en), page);
   }
+});
+
+const { countPlaces } = await import("../../backend/build_places.mjs");
+const TOWNS = json("places.json");
+
+test("the counts of every town and province equal the lists they open", () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(countPlaces(LISTS))), TOWNS, "run: node backend/build_places.mjs");
+  const shown = new Map();
+  for (const type of Object.keys(LISTS)) for (const row of LISTS[type].rows) {
+    const p = L.placeOf(LISTS[type], row);
+    for (const key of [L.keyOf(p.town, p.province), "|" + p.province]) { const k = key + "|" + type; shown.set(k, (shown.get(k) || 0) + 1); }
+  }
+  const spots = [...new Set(TOWNS.places.map((p) => p[1]))].map((province) => ({ town: "", province })).concat(TOWNS.places.map(([town, province]) => ({ town, province })));
+  let checked = 0;
+  for (const s of spots) for (const [type, n] of Object.entries(L.inPlace(TOWNS, s).here)) { assert.equal(n, shown.get((s.town ? L.keyOf(s.town, s.province) : "|" + s.province) + "|" + type), L.label(s) + " " + type); checked++; }
+  assert.equal(checked, shown.size);
+  // The page a button opens uses onlyIn. Hospitals of every place, and all lists of a few.
+  for (const s of spots) assert.equal(L.onlyIn(LISTS.hosp, L.label(s)).rows.length, L.inPlace(TOWNS, s).here.hosp || 0, L.label(s));
+  for (const s of [{ town: "Mabalacat", province: "Pampanga" }, { town: "", province: "Pampanga" }, { town: "Manila", province: "Metro Manila" }]) for (const type of Object.keys(LISTS)) assert.equal(L.onlyIn(LISTS[type], L.label(s)).rows.length, L.inPlace(TOWNS, s).here[type] || 0, L.label(s) + " " + type);
+  for (const [id] of L.REGIONS) assert.equal(L.inRegion(TOWNS, id).yakap, L.findPlaces(LISTS.yakap, "", "", "", id).rows.length, id);
+});
+
+test("a typed town is found, also with a wrong letter or extra words", () => {
+  const go = (q, r) => { const f = L.findTown(TOWNS, q, r); return f && (f.place ? L.label(f.place) : f.others); };
+  for (const q of ["Mabalacat", "Mabalcat", "mabalakat", "Mabalacat City", "ospital sa Mabalacat", "pharmacy near mabalacat"]) assert.equal(go(q), "Mabalacat, Pampanga", q);
+  for (const [q, want] of [["Pampanga", "Pampanga"], ["Cebu", "Cebu"], ["Cebu City", "Cebu City, Cebu"], ["qc", "Quezon City, Metro Manila"], ["Tondo", "Manila, Metro Manila"], ["Mountain Province", "Mountain Province"], ["Pampanga province", "Pampanga"], ["Paranaque", "Parañaque City, Metro Manila"], ["San Fernando, Pampanga", "San Fernando, Pampanga"]]) assert.equal(go(q), want, q);
+  assert.ok(go("San Fernando").length > 2 && go("San Fernando")[0] === "San Fernando, Pampanga"); // many towns: people choose
+  assert.equal(go("San Fernando", "1"), "San Fernando City, La Union");
+  assert.equal(L.findTown(TOWNS, "Cebu", "3").region, "");
+  for (const q of ["diabetes", "paracetamol", "xzqw", "hospital"]) assert.equal(go(q), null, q);
+  assert.ok(L.isTopic(ALL, "dengue") && !L.isTopic(ALL, "Mabalacat") && !L.isTopic(ALL, ""));
+  // Every place finds itself when its button is tapped
+  const lost = TOWNS.places.map(([town, province]) => L.label({ town, province })).filter((x) => go(x) !== x);
+  assert.deepEqual(lost, []);
+});
+
+test("no list has broken letters", () => {
+  for (const [type, l] of Object.entries(LISTS)) assert.doesNotMatch(JSON.stringify(l), /[ÃãÂ\ufffd]/, type);
+});
+
+test("every kind of place in the town counts has a name in both languages", () => {
+  for (const type of TOWNS.types) assert.ok(TEXT[type]?.length === 2 && TEXT[type + "Sub"]?.length === 2, type);
 });

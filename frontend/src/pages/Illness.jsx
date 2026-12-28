@@ -22,18 +22,21 @@ function Page({ c }) {
   useTitle(tr(c, "name"));
   return <>
     <Back to="#/" />
-    <div className="answer-card"><Head title={tr(c, "name")} />
-      <p className="verdict"><Icon name="check" />{t(amounts.length ? "covered" : count ? "coveredMeds" : "coveredConsult")}</p>
-      {amounts.length
+    <div className="answer-card">
+      <div className="top-part"><Head title={tr(c, "name")} />
+        <p className="verdict"><Icon name="check" />{t(amounts.length ? "covered" : count ? "coveredMeds" : "coveredConsult")}</p>
+      </div>
+      <div className="low-part">{amounts.length
         ? <><p className="pays"><span>{t("pays")}</span> <strong>{range(amounts)}</strong>{new Set(amounts).size > 1 && <> <span>{t("depends")}</span></>}</p><p className="sub">{t("notCash")}</p></>
         : <p>{t("noAmount")}</p>}
+      </div>
     </div>
     {c.note && <p className="note">{tr(c, "note")}</p>}
     <div className="chips jumps" role="group" aria-label={t("jump")}>{jumps.map(([to, text]) => <button key={to} type="button" className="chip" onClick={() => jump(to)}>{text}</button>)}</div>
     {amounts.length > 0 && <section><h2>{t("howMuch")}</h2>
       <table className="amounts"><thead><tr><th scope="col">{t("forWhat")}</th><th scope="col">{t("amount")}</th></tr></thead>
         <tbody>{c.rows.map(([, amount, small, code], i) => <tr key={i}><th scope="row">{labels[i]}{code !== "Z" && <span className="sub">{t("code")} {code}</span>}</th><td>{peso(amount)}{small > 0 && <span className="sub">{t("inInfirmary", { a: peso(small) })}</span>}</td></tr>)}</tbody></table>
-      <Fold keep="bill" title={t("readBill")}><p>{t("readBillText")}</p>{c.rows.some((r) => r[2]) && <p>{t("infirmaryText")}</p>}</Fold></section>}
+      <Fold keep="bill" group="" title={t("readBill")}><p>{t("readBillText")}</p>{c.rows.some((r) => r[2]) && <p>{t("infirmaryText")}</p>}</Fold></section>}
     <section id="where"><h2 tabIndex={-1}>{t("whereGo")}</h2><PlaceTiles ids={c.go} pack={c.z} /></section>
     {count > 0 && <Medicines c={c} count={count} />}
     {c.ben.length > 0 && <section id="more"><h2 tabIndex={-1}>{t("otherBenefits")}</h2><BenefitTiles list={c.ben.map((x) => byId(benefits, x))} /></section>}

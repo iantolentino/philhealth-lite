@@ -38,6 +38,20 @@ test("what people type is shown as text, never as code", () => {
   assert.doesNotMatch(html, /<img/);
 });
 
+test("every filter of the sick benefits shows something, and every benefit is in a filter", async () => {
+  const { SICK, SICK_MORE } = await vite.ssrLoadModule("/src/pages/Benefits.jsx");
+  const sick = app.benefits.filter((b) => !b.healthy), kinds = [...SICK, ...SICK_MORE].map((k) => k[0]).filter((k) => k !== "lahat");
+  const shown = (uri) => (main(page("#/benepisyo?uri=" + uri, "en")).match(/class="tile"/g) || []).length;
+  for (const b of sick) assert.ok(b.kind.length && b.kind.every((k) => kinds.includes(k)), b.id);
+  for (const k of kinds) { assert.ok(shown(k) > 0, k); assert.equal(shown(k), sick.filter((b) => b.kind.includes(k)).length, k); }
+  assert.equal(shown("lahat"), sick.length);
+  assert.equal(shown("wrong"), sick.length);
+});
+
+test("every page says that the app is not official", () => {
+  for (const lang of ["tl", "en"]) assert.match(page("#/sakit/dengue", lang).match(/<footer[\s\S]*<\/footer>/)[0], lang === "en" ? /not an official PhilHealth website/ : /Hindi ito opisyal na website/);
+});
+
 test("old links still open the right page", () => {
   assert.equal(router.parse("#contribution").href, "#/gabay?buksan=hulog");
   assert.equal(router.parse("#illnesses").page, "mga-sakit");
@@ -53,4 +67,6 @@ test("pages slide the way the menu is ordered", () => {
   assert.equal(way("#/ospital?t=hosp", "#/ospital"), "prev");
   assert.equal(way("#/ospital?t=hosp", "#/sakit/dengue"), "next");
   assert.equal(way("#/walang-sakit", "#/walang-sakit?para=bata"), "");
+  assert.equal(way("#/walang-sakit", "#/benepisyo"), ""); // two halves of one page
+  assert.equal(way("#/benepisyo", "#/benepisyo/er"), "next");
 });

@@ -15,7 +15,7 @@ export function Guide({ params }) {
   // A link can open one question, like #/gabay?buksan=hulog
   useLayoutEffect(() => {
     const fold = wanted && document.getElementById("g-" + wanted);
-    if (fold) { fold.open = true; fold.scrollIntoView({ block: "start" }); }
+    if (fold) { for (const other of document.querySelectorAll("#view details[open]")) other.open = other === fold; fold.open = true; fold.scrollIntoView({ block: "start" }); }
   }, [wanted]);
   return en ? <GuideEn /> : <GuideTl />;
 }
