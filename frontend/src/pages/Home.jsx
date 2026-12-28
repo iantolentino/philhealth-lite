@@ -18,7 +18,7 @@ export default function Home({ params }) {
     <div className="hero"><Head title={t("homeTitle")} />
       <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); input.current.blur(); results.current.scrollIntoView({ block: "start" }); }}>
         <div className="search-line">
-          <input ref={input} id="q" type="search" aria-label={t("searchLabel")} autoComplete="off" maxLength={80} enterKeyHint="search" placeholder={t("searchHint")} value={q} onChange={(e) => change(e.target.value)} />
+          <input ref={input} id="q" type="search" aria-label={t("searchLabel")} autoComplete="off" maxLength={80} enterKeyHint="search" value={q} onChange={(e) => change(e.target.value)} />
           <button className="button main" type="submit">{t("searchButton")}</button>
         </div>
       </form>

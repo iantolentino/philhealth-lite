@@ -8,7 +8,7 @@ export const TEXT = {
   back: ["Bumalik", "Back"],
 
   homeTitle: ["Ano ang sakit o kailangan mo?", "What illness or help do you need?"],
-  searchLabel: ["Sakit, operasyon, gamot o lugar", "Illness, operation, medicine or place"], searchHint: ["Hal. hika o Mabalacat", "e.g. asthma or Mabalacat"], searchButton: ["Hanapin", "Search"],
+  searchLabel: ["Sakit, operasyon, gamot o lugar", "Illness, operation, medicine or place"], searchButton: ["Hanapin", "Search"],
   common: ["Madalas hanapin", "Common searches"], allIllness: ["Lahat ng {n} sakit", "All {n} illnesses"], allIllnessSub: ["Nakaayos ayon sa uri", "Grouped by type"],
   start: ["O pumili dito", "Or choose here"],
   tileHealthy: ["Wala akong sakit", "I'm not sick"], tileHealthySub: ["Libreng check-up, dentista, cancer screening", "Free check-up, dentist, cancer screening"],
