@@ -22,10 +22,10 @@ test("people find an illness in Filipino, English or with a typo", () => {
 });
 
 test("nothing is invented when there is no match", () => {
-  assert.deepEqual(L.search(ALL, "zzzzqq"), { fixed: "", parts: [] });
-  assert.deepEqual(L.search(ALL, "   "), { fixed: "", parts: [] });
-  assert.deepEqual(L.search(ALL, "<script>"), { fixed: "", parts: [] });
-  assert.deepEqual(L.search(ALL, "<img src=x onerror=alert(1)>"), { fixed: "", parts: [] });
+  assert.deepEqual(L.search(ALL, "zzzzqq"), { fixed: "", loose: false, parts: [] });
+  assert.deepEqual(L.search(ALL, "   "), { fixed: "", loose: false, parts: [] });
+  assert.deepEqual(L.search(ALL, "<script>"), { fixed: "", loose: false, parts: [] });
+  assert.deepEqual(L.search(ALL, "<img src=x onerror=alert(1)>"), { fixed: "", loose: false, parts: [] });
 });
 
 test("medicines are found by generic name, brand and use", () => {
@@ -242,6 +242,27 @@ test("a typed town is found, also with a wrong letter or extra words", () => {
   // Every place finds itself when its button is tapped
   const lost = TOWNS.places.map(([town, province]) => L.label({ town, province })).filter((x) => go(x) !== x);
   assert.deepEqual(lost, []);
+});
+
+test("hospitals, clinics and pharmacies are found by name", () => {
+  const index = json("places.json"), names = json("names.json"), find = (q, r) => L.findNames(index, names, q, r), top = (q) => find(q).rows[0]?.[0];
+  const cases = { "makati med": "Makati Medical Center", "Makati Medikal Senter": "Makati Medical Center", "saint lukes": /^St\. Luke's Medical Center/, "PGH": "Up-Philippine General Hospital", "N.K.T.I.": /^National Kidney/,
+    "jose reyes hospital": /^Jose R\. Reyes/, "Jose Reyess Hospital": /^Jose R\. Reyes/, "JBL": /^Jose B\. Lingad/, "the medical city": "The Medical City", "angeles univ": /^Angeles University Foundation/, "Philipine General Hospital": "Up-Philippine General Hospital", "legazpi city hospital": "Legazpi City Hospital", "medical city mabalacat": /^The Medical City Clark/ };
+  for (const [q, name] of Object.entries(cases)) name instanceof RegExp ? assert.match(top(q) || "", name, q) : assert.equal(top(q), name, q);
+  for (const q of ["hospital", "clinic", "medical", "ab", "<b>", "Mercury Drug"]) assert.equal(find(q).rows.length, 0, q); // general words, and a drugstore that is not on the lists
+  assert.equal(find("makati med", "3").region, "", "a name outside the chosen region is still found");
+  assert.ok(!L.onlyPlace(L.findTown(index, "Legazpi City Hospital"), "Legazpi City Hospital") && L.onlyPlace(L.findTown(index, "Angeles"), "Angeles"));
+});
+
+test("every name in the search is on the lists, and opens there", () => {
+  const index = json("places.json"), names = json("names.json"), on = new Map();
+  for (const [type, list] of Object.entries(LISTS)) for (const r of list.rows) { const p = L.placeOf(list, r); on.set([type, L.plain(r[0]), L.keyOf(p.town, p.province)].join("|"), 1); }
+  let links = 0;
+  for (const [name, at, kinds] of names) for (const n of kinds) { links++; assert.ok(on.has([index.types[n], L.plain(name), L.keyOf(index.places[at][0], index.places[at][1])].join("|")), name); }
+  assert.equal(links, on.size); // nothing left out, nothing extra
+  for (let i = 0; i < names.length; i += 97) { const [name, at, kinds] = names[i], town = index.places[at][0], list = LISTS[index.types[kinds[0]]];
+    assert.ok(L.findPlaces(list, `${name}, ${L.label({ town, province: index.places[at][1] })}`, "", "").rows.slice(0, 12).some((r) => L.plain(r[0]) === L.plain(name)), name);
+    assert.ok(L.findNames(index, names, name).rows.includes(names[i]), name); }
 });
 
 test("no list has broken letters", () => {

@@ -1,5 +1,5 @@
 // Search, contribution and CSV rules. No page code here, so tests can run it with Node.
-import { clean, correct, sound, vocabulary } from "./spelling.js";
+import { clean, correct, distance, sound, vocabulary } from "./spelling.js";
 
 // Words that say nothing about what the person needs
 const FILLER = new Set(["ang", "ng", "sa", "para", "na", "at", "ba", "ko", "may", "mga", "ako", "si", "ni", "kay", "o", "ano", "magkano", "covered", "cover", "sagot",
@@ -59,9 +59,10 @@ function search(data, query) {
   const run = (needAll) => kinds.map((kind) => ({ kind, hits: rank(data[kind], fixed || query, FIELDS[kind], needAll) })).filter((p) => p.hits.length);
   let parts = run(true);
   // "gamot sa altapresyon": no item has both words, so show items that have one of them
-  if (!parts.length && words(fixed || query).length > 1) parts = run(false);
+  const all = parts.length > 0;
+  if (!all && words(fixed || query).length > 1) parts = run(false);
   parts.sort((a, b) => b.hits[0].s - a.hits[0].s);
-  return { fixed: parts.length ? fixed : "", parts: parts.map((p) => ({ kind: p.kind, items: p.hits.map((h) => h.item) })) };
+  return { fixed: parts.length ? fixed : "", loose: !all && parts.length > 0, parts: parts.map((p) => ({ kind: p.kind, items: p.hits.map((h) => h.item) })) };
 }
 
 // Used only when nothing was found: the same search with the wrong words corrected
@@ -161,12 +162,14 @@ function matchPlaces(list, query = "", kind, sector, region) {
     const prov = list.provs[r[3]], around = plain(parentOf(prov)), province = plain(prov[0]), town = plain(r[2]);
     const area = " " + [town, province, around].join(" "), name = plain(r[0]), street = plain(r[1]);
     if (!words.every((w) => area.includes(w) || name.includes(w) || street.includes(w))) continue;
-    const rank = province === q || around === q ? 0 : [province, town].some((x) => x === q || x === q + " city") ? 1
+    // The whole name, alone or with its town, comes first: "A & L Pharma Malaybalay"
+    const at = q.startsWith(name + " ") && placeOf(list, r), whole = name === q || (at && [at.town, label(at)].some((x) => bare(x) === bare(q.slice(name.length))));
+    const rank = whole ? -1 : province === q || around === q ? 0 : [province, town].some((x) => x === q || x === q + " city") ? 1
       : words.every((w) => area.includes(" " + w)) ? 2 : words.every((w) => name.includes(w)) ? 3 : 4;
     hits.push([rank, r]);
   }
   hits.sort((a, b) => a[0] - b[0] || bigFirst(a[1], b[1]));
-  return { rows: hits.map((x) => x[1]), area: Boolean(q && hits.length && hits[0][0] <= 2) };
+  return { rows: hits.map((x) => x[1]), area: Boolean(q && hits.some((x) => x[0] >= 0 && x[0] <= 2)) };
 }
 
 // The town and province of a row. Cities that PhilHealth lists apart go under their province. A district of Manila counts as Manila.
@@ -242,7 +245,65 @@ function findTown(index, query, region = "") {
   return anywhere && { ...anywhere, region: "" };
 }
 
+// Is the query only a place, like "Angeles" or "San Fernando, Pampanga"? "Legazpi City Hospital" is not: it can be a name.
+const onlyPlace = (town, query) => Boolean(town && !town.fixed && !plain(query).split(" ").some((w) => AROUND.has(w)));
+
+// Hospitals, clinics and pharmacies by name. `index` is data/places.json and `names` is data/names.json.
+const SMALL = new Set("of and the ng sa at in de".split(" "));
+const GENERAL = "hospital medical center clinic pharmacy drugstore drug store botika health general city district provincial province municipal community infirmary dental laboratory diagnostic doctors rural unit birthing lying maternity family care inc".split(" ");
+const nameWords = (text) => plain(text).replace(/\bospital\b/g, "hospital").replace(/\b(klinika|klinik)\b/g, "clinic").replace(/\b(sentro|centre|senter)\b/g, "center").replace(/\bmedikal\b/g, "medical");
+const isGeneral = (w) => w.length < 3 || GENERAL.some((g) => g.startsWith(w));
+const ready = new WeakMap(); // each name is prepared once
+function prepare(index, names) {
+  if (!ready.has(names)) {
+    const hosp = index.types.indexOf("hosp"), letters = (list) => list.map((w) => w[0]).join("");
+    ready.set(names, names.map((row) => {
+      const name = " " + nameWords(row[0]), p = index.places[row[1]], all = name.trim().split(" ").filter((w) => w && !/^(of|and|ng|sa)$/.test(w));
+      return { row, name, area: " " + plain(p[0] + " " + p[1]), region: p[2], short: row[2].includes(hosp) ? [letters(all), letters(all.filter((w) => !/^(the|up)$/.test(w)))] : [] };
+    }));
+  }
+  return ready.get(names);
+}
+// Only the words that tell which one: "jose reyes" in "Jose Reyes Hospital"
+const tellingWords = (query) => nameWords(query).split(" ").filter((w) => w && !SMALL.has(w) && !isGeneral(w)).join(" ");
+function matchNames(all, query, region) {
+  const typed = nameWords(query), list = typed.split(" ").filter((w) => w && !SMALL.has(w)), telling = list.filter((w) => !isGeneral(w));
+  if (typed.length < 3 || !list.length || (!telling.length && !typed.includes(" "))) return [];
+  const hits = [];
+  for (const x of all) {
+    if (region && x.region !== region) continue;
+    const has = (w) => x.name.includes(" " + w), near = (w) => x.area.includes(" " + w), rest = list.filter((w) => !near(w));
+    // 0: the whole name, 1: how it starts, 2: a part of it, 3: all the words, 4: the name and its town, "Mercury Drug Mabalacat"
+    const rank = x.name === " " + typed ? 0 : x.name.startsWith(" " + typed) ? 1 : has(typed) ? 2 : !telling.length ? 9 : list.every(has) ? 3
+      : telling.some(has) && list.every((w) => has(w) || near(w)) || rest.length > 1 && has(rest.join(" ")) ? 4 : 9;
+    if (rank < 9) hits.push([rank, x.row]);
+  }
+  // The first letters of a hospital: "PGH", "N.K.T.I.", and the start of them when it is not a word that can be read, like "JBL"
+  const q = typed.replace(/ /g, ""), starts = !hits.length || !/[aeiou]/.test(q);
+  if (/^[a-z]{3,8}$/.test(q) && (list.length === 1 || list.every((w) => w.length === 1))) for (const x of all) {
+    if (region && x.region !== region) continue;
+    if (x.short.includes(q)) hits.push([-2, x.row]); else if (starts && x.short.some((s) => s.startsWith(q))) hits.push([-1, x.row]);
+  }
+  // People say "hospital" when the name says "Medical Center"
+  if (!hits.length && telling.length && telling.length < list.length) return matchNames(all, telling.join(" "), region);
+  return [...new Set(hits.sort((a, b) => a[0] - b[0]).map((h) => h[1]))];
+}
+// `fixed` is the corrected spelling, used only when nothing has the typed name. In the chosen region first, then anywhere.
+function findNames(index, names, query, region = "") {
+  const all = prepare(index, names), typed = nameWords(query);
+  const look = (q) => { const rows = matchNames(all, q, region); return rows.length || !region ? { rows, region } : { rows: matchNames(all, q, ""), region: "" }; };
+  const found = look(query);
+  if (found.rows.length || typed.length < 4) return { ...found, fixed: "" };
+  const better = correct(typed, vocabOf(names, () => all.map((x) => [x.name + x.area, 2])), SMALL), [old, now] = [typed, better].map((x) => x.split(" "));
+  // Only small mistakes: "Mercury" must not become "Medcore", which is another place
+  const near = old.join("") === now.join("") || old.length === now.length && old.every((w, i) => distance(w, now[i], 2) <= (w.length < 8 ? 1 : 2) || sound(w) === sound(now[i]));
+  const fixed = better && near ? better : "", again = fixed && look(fixed);
+  return again && again.rows.length ? { ...again, fixed } : { rows: [], region, fixed: "" };
+}
+// Did they type a word that only the name of a hospital or clinic has?
+const saysFacility = (query) => nameWords(query).split(" ").some((w) => w.length > 3 && /^(hosp|medical|clinic|center|pharm|botika|drug|infirm|doctors|laborat|diagnos|birthing)/.test(w));
+
 // Is this the whole name of an illness, benefit or medicine? Then "dengue" is never read as a town that looks like it.
 const isTopic = (data, query) => Boolean(clean(query)) && Object.keys(FIELDS).some((k) => data[k]?.some((item) => FIELDS[k](item).some(([text, weight]) => weight >= 4 && (" " + clean(text) + " ").includes(" " + clean(query) + " "))));
-export { bare, findTown, isTopic, inPlace, inRegion, keyOf, label, namedPlace, onlyIn, placeOf };
+export { bare, bigFirst, findNames, onlyPlace, plain, saysFacility, tellingWords, findTown, isTopic, inPlace, inRegion, keyOf, label, namedPlace, onlyIn, placeOf };
 export { findPlaces, parentOf, REGIONS, regionOf, words, search, filterRates, correctRates, contribution, peso, csv };

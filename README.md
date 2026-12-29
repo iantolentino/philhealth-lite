@@ -25,6 +25,7 @@ This project puts them in one place, in plain words, so that anyone can answer f
 
 - Search 118 common illnesses in Filipino or English
 - Search a town, city or province and see how many hospitals, clinics and pharmacies are there. Each one is a button that opens the names, addresses and phone numbers.
+- Search the name of a hospital, clinic or pharmacy, even with a small typo or only its initials, like "PGH".
 - Words typed wrong still work: "diabetis" finds diabetes and "Mabalcat" finds Mabalacat
 - 27 benefits, including those you can use when you are not sick, with filters for each page
 - 135 medicines with their uses and prices
@@ -141,6 +142,7 @@ data/               everything gathered from PhilHealth
   rates.json        the full official list of amounts (made by a script)
   providers/        hospitals, clinics and pharmacies (made by a script)
   places.json       how many of each there are in every town (made by a script)
+  names.json        the name and town of every hospital, clinic and pharmacy, for the search (made by a script)
   source/           texts and lists edited by hand
 docs/               picture used in this README
 LICENSE             what others may do with the code

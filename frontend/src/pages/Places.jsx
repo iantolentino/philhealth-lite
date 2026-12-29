@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TOPICS, useData } from "../data.js";
 import { recall, remember } from "../device.js";
-import { findPlaces, findTown, inPlace, inRegion, isTopic, label, onlyIn, REGIONS, regionOf, search } from "../logic.js";
+import { findNames, findPlaces, findTown, inPlace, inRegion, isTopic, label, onlyIn, onlyPlace, plain, REGIONS, regionOf, saysFacility, search } from "../logic.js";
 import { useKept, useRouter } from "../router.js";
 import { Back, Fixed, Head, Icon, Loading, MoreButton, Out, Tile, Tiles } from "../ui.jsx";
 import { useTitle, useWords } from "../words.js";
@@ -12,7 +12,7 @@ const MORE = ["z", "cancer", "cancercare", "prenatal", "preglab", "ultrasound", 
 export const PLACES = [...Object.keys(MAIN), ...MORE];
 const KIND_LABEL = { hosp: "sizeLabel", z: "zLabel", rehab: "rehabLabel" };
 const NO_SECTOR = ["prenatal"]; // PhilHealth's list does not say public or private
-const PAGE = 12, FIRST = 3, SMALL_LIST = 60;
+const PAGE = 12, FIRST = 5, SMALL_LIST = 60;
 
 export default function Places({ params }) {
   return PLACES.includes(params.get("t")) ? <Finder type={params.get("t")} params={params} /> : <Kinds params={params} />;
@@ -32,9 +32,23 @@ function Where({ box, list, q, region, onPlace, onRegion }) {
 
 const link = (params) => "#/ospital?" + new URLSearchParams(Object.entries(params).filter((x) => x[1]));
 
+// Hospitals, clinics and pharmacies that have the typed name. `found` comes from findNames. Each one opens its address and phone number.
+export function Named({ index, found, q }) {
+  const { t, number } = useWords(), [shown, setShown] = useState(FIRST);
+  const times = useMemo(() => found.rows.reduce((m, r) => m.set(plain(r[0]), (m.get(plain(r[0])) || 0) + 1), new Map()), [found]);
+  return <section><h2>{t("placesNamed")}</h2><Fixed q={q} fixed={found.fixed} />
+    <p className="found" role="status">{t("found", { n: number(found.rows.length) })}</p>
+    <Tiles>{found.rows.slice(0, shown).map((r) => {
+      const [town, province] = index.places[r[1]], on = r[2].map((n) => index.types[n]), id = PLACES.find((x) => on.includes(x));
+      // Branches of one drugstore have the same name, so the place is added
+      return <Tile key={r[0] + r[1]} href={link({ t: id, q: times.get(plain(r[0])) > 1 ? `${r[0]}, ${label({ town, province })}` : r[0] })} title={r[0]} sub={`${t(id)} · ${label({ town, province })}`} icon={MAIN[id] || "pin"} />;
+    })}</Tiles>
+    <MoreButton left={found.rows.length - shown} items=".tiles > li a" shown={shown} grow={() => setShown(shown + PAGE)} /></section>;
+}
+
 // What is in the place people typed or the region they chose: one button for each kind of hospital, clinic or pharmacy, with how many.
 // `town` comes from findTown. `short` shows only the main ones, for the first page.
-export function Here({ index, town, region, q, onPick, short }) {
+export function Here({ index, town, region, q, onPick, short, children }) {
   const { t, number } = useWords(), place = town?.place, name = place ? label(place) : region && REGIONS.find((r) => r[0] === region)[1];
   const { here, around } = useMemo(() => (place ? inPlace(index, place) : region ? { here: inRegion(index, region) } : {}), [index, place, region]);
   const to = (id) => link(place ? { t: id, q: name, at: "1" } : { t: id, r: region });
@@ -42,12 +56,12 @@ export function Here({ index, town, region, q, onPick, short }) {
   // Nothing in this town? Then show how many the province has.
   const far = (id) => place.town && around[id] && <Tile key={id} href={link({ t: id, q: place.province, at: "1" })} title={t(id)} sub={t("noneHere", { n: number(around[id]), p: place.province })} icon={MAIN[id]} />;
   const others = town?.others.length > 0 && <section><h2>{t(place ? "otherPlace" : "whichPlace", { q })}</h2><div className="chips">{town.others.map((o) => <button key={o} type="button" className="chip" onClick={() => onPick(o)}>{o}</button>)}</div></section>;
-  if (!name || (town && !place)) return others || null;
+  if (!name || (town && !place)) return <>{others}{children}</>;
   const more = MORE.filter((id) => here[id]);
   return <>
     <section><h2>{t("inPlace", { p: name })}</h2><p>{t("inPlaceSub")}</p><Tiles>{Object.keys(MAIN).map((id) => (here[id] ? tile(id) : place && far(id)))}</Tiles>
       {short && more.length > 0 && <a className="button wide" href={link({ q: name })}>{t("allInPlace", { p: name })}</a>}</section>
-    {others}
+    {others}{children}
     {!short && more.length > 0 && <section><h2>{t("moreInPlace", { p: name })}</h2><Tiles>{more.map(tile)}</Tiles></section>}
   </>;
 }
@@ -59,33 +73,32 @@ function Kinds({ params }) {
   const { data: index, failed, retry } = useData("places");
   const town = useMemo(() => (index && place ? findTown(index, place, asked.r) : null), [index, place, asked.r]);
   // Not a place we know? It can be the name of a hospital, or an illness.
-  const unsure = Boolean(index && place && (!town || town.fixed)), hospitals = useData(unsure && "providers/hosp"), list = hospitals.data;
-  const named = useMemo(() => (unsure && list ? findPlaces(list, place, "", "", asked.r) : null), [unsure, list, place, asked.r]);
+  const unsure = Boolean(index && place && (!town || town.fixed)), names = useData("names");
+  const named = useMemo(() => (index && names.data && place ? findNames(index, names.data, place, asked.r) : null), [index, names.data, place, asked.r]);
   const topic = useMemo(() => { const word = unsure && (search(TOPICS, place).fixed || place); return word && isTopic(TOPICS, word) ? word : ""; }, [unsure, place]);
-  const region = town ? town.region : named ? named.region : asked.r;
+  const sure = Boolean(named?.rows.length && !named.fixed); // a name spelled right
+  const region = town && !(town.fixed && sure) ? town.region : named?.rows.length ? named.region : asked.r;
   const change = (next) => { setAsked(next); note("#/ospital", { q: next.q.trim(), r: next.r }); };
   const onRegion = (r) => change({ r, q: r && index && place && findTown(index, place, r)?.region !== r ? "" : asked.q });
-  const here = <Here index={index} town={town} region={place ? "" : asked.r} q={place} onPick={(q) => change({ q, r: "" })} />;
-  const cards = () => <section><h2>{t("placesHosp")}</h2><Fixed q={place} fixed={named.fixed} />
-    <p className="found" role="status">{t("found", { n: number(named.rows.length) })}</p><p className="note">{t("callFirst")}</p>
-    <ul className="cards">{named.rows.slice(0, FIRST).map((r) => <Facility key={list.rows.indexOf(r)} r={r} province={list.provs[r[3]][0]} />)}</ul>
-    {named.rows.length > FIRST && <a className="button wide" href={link({ t: "hosp", q: place, r: region })}>{t("seeAllPlaces", { n: number(named.rows.length) })}</a>}</section>;
+  const list = named?.rows.length > 0 && <Named key={place + asked.r} index={index} found={named} q={place} />;
+  const here = (after) => <Here index={index} town={town} region={place ? "" : asked.r} q={place} onPick={(q) => change({ q, r: "" })}>{after}</Here>;
   const answer = () => {
     if (!index) return <Loading failed={failed} retry={retry} />;
-    if (!unsure) return here;
-    if (topic) return <section><h2>{t("notPlace")}</h2><Tiles><Tile href={"#/?q=" + encodeURIComponent(topic)} title={t("seeTopic", { q: topic })} icon="search" /></Tiles></section>;
-    if (!named) return <Loading failed={hospitals.failed} retry={hospitals.retry} />;
-    if (named.rows.length && !named.fixed) return cards();
-    if (town) return <><Fixed q={place} fixed={town.fixed} />{here}</>;
-    return named.rows.length ? cards() : <p className="state" role="status">{t("noPlace")}</p>;
+    if (!unsure) return !place || onlyPlace(town, place) || !sure ? here(sure && list) : <>{list}{here()}</>;
+    const illness = topic && <section><h2>{t("notPlace")}</h2><Tiles><Tile href={"#/?q=" + encodeURIComponent(topic)} title={t("seeTopic", { q: topic })} icon="search" /></Tiles></section>;
+    if (sure) return <>{list}{illness}</>;
+    if (illness) return illness;
+    if (!named) return <Loading failed={names.failed} retry={names.retry} />;
+    if (list && saysFacility(place)) return list;
+    if (town) return <><Fixed q={place} fixed={town.fixed} />{here()}</>;
+    return list || <p className="state" role="status">{t(saysFacility(place) ? "noName" : "noPlace")}</p>;
   };
   const tiles = (ids) => <Tiles>{ids.map((id) => <Tile key={id} href={link({ t: id })} title={t(id)} sub={t(id + "Sub")} icon={MAIN[id]} />)}</Tiles>;
   useTitle(t("placesTitle"));
   return <><Head title={t("placesTitle")} lead={t("placesLead")} />
     <Where q={asked.q} region={region} onPlace={(q) => change({ q, r: region })} onRegion={onRegion} />
     <div aria-live="polite">{(place || asked.r) && answer()}</div>
-    {place ? town && !unsure && <section><a className="button" href={link({ t: "hosp", q: place })}>{t("byName", { q: place })}</a></section>
-      : !asked.r && <><section><h2>{t("placesNeed")}</h2>{tiles(Object.keys(MAIN))}</section><section><h2>{t("placesMore")}</h2>{tiles(MORE)}</section></>}</>;
+    {!place && !asked.r && <><section><h2>{t("placesNeed")}</h2>{tiles(Object.keys(MAIN))}</section><section><h2>{t("placesMore")}</h2>{tiles(MORE)}</section></>}</>;
 }
 
 function Finder({ type, params }) {

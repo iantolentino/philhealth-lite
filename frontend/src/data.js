@@ -7,7 +7,7 @@ export const TOPICS = { illnesses: conditions, benefits, medicines }; // everyth
 export const byId = (list, id) => list.find((x) => x.id === id);
 export const medicineNamed = (name) => medicines.find((m) => m.name === name);
 
-const addresses = import.meta.glob(["../../data/rates.json", "../../data/places.json", "../../data/providers/*.json"], { query: "?url", import: "default", eager: true });
+const addresses = import.meta.glob(["../../data/rates.json", "../../data/places.json", "../../data/names.json", "../../data/providers/*.json"], { query: "?url", import: "default", eager: true });
 const loaded = new Map();
 
 export function useData(name) {
